@@ -121,16 +121,18 @@ export function HeroExplodedTour({ finish, onJumpTo, onOpenReserve }: HeroExplod
           }}
         />
 
-        {/* Instant First-Paint Poster behind WebGL (cross-fades seamlessly once GLB decodes) */}
-        <div className="pointer-events-none absolute inset-0">
+        {/* Instant First-Paint Poster behind WebGL (hides cleanly once GLB decodes to prevent double-exposure) */}
+        <div
+          className={`pointer-events-none absolute inset-0 ${
+            webglReady ? "opacity-0 invisible" : "opacity-100 visible"
+          }`}
+        >
           <Image
             src="/renders/01_hero_assembled.webp"
             alt="DATUM 65 milled aluminum keyboard studio hero"
             fill
             priority
-            className={`object-cover object-center transition-opacity duration-200 ${
-              webglReady ? "opacity-0" : "opacity-100"
-            }`}
+            className="object-cover object-center"
           />
         </div>
 

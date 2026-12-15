@@ -96,8 +96,8 @@ export function FinishStudioSection({
               alt="DATUM 65 interactive finish turntable preview"
               fill
               loading="eager"
-              className={`pointer-events-none object-cover transition-opacity duration-300 ${
-                ready ? "opacity-0" : "opacity-100"
+              className={`pointer-events-none object-cover ${
+                ready ? "opacity-0 invisible" : "opacity-100 visible"
               }`}
             />
             <div
