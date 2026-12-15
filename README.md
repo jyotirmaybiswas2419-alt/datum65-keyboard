@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DATUM 65 — Interactive 3D Mechanical Keyboard Experience
+
+Scroll-driven, photorealistic 3D product showcase and acoustic lab built for the **DATUM 65** CNC-machined 65% gasket-mounted mechanical keyboard.
+
+## Architecture & Highlights
+
+- **Real-Time 3D Disassembly (`Three.js` + `GSAP ScrollTrigger` + `Lenis`):** Scrubs the unified 8-layer glTF animation (`L01` Cherry PBT Keycaps → `L08` 6063 Billet Bottom Case & C360 Brass Weight) synced with smooth page scrolling and a layer navigation rail.
+- **Interactive Finish Studio:** OrbitControls 3D inspection turntable with camera presets (`Hero 3/4`, `Top Ortho`, `6.5° Side`, `Exploded`, `USB-C Recess`, `Brass Weight`) and live material + UV keycap atlas swapping (`Graphite / Ivory`, `Obsidian / Basalt`, `Raw Silver / Sandstone`).
+- **Procedural Acoustic Chamber (`Web Audio API`):** Real-time synthesized switch acoustics across `Linear · Stock`, `Tactile · Crisp`, and `Silent · Studio` profiles with 6.25u stabilizer mass variation, live oscilloscope canvas, and clickable/typeable 68-key ANSI layout.
+- **Zero External Runtime Dependencies:** Self-hosted Draco WASM decoders (`public/draco/`), compressed glTF geometry (`public/models/keyboard.glb`), 2400×1350 WebP Cycles renders (`public/renders/`), and `@fontsource-variable/*` fonts.
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router, Turbopack, Cache Components)
+- **3D Engine:** Vanilla `three` (`AgXToneMapping`, `PMREMGenerator`, `RoomEnvironment`, `DRACOLoader`)
+- **Motion & UI:** `gsap` ScrollTrigger, `lenis`, `tailwindcss` v4, `lucide-react`
+- **Typography:** `@fontsource-variable/geologica`, `@fontsource-variable/hanken-grotesk`, `@fontsource-variable/jetbrains-mono`
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint    # ESLint validation
+npm run build   # Production Next.js build
+npm run start   # Serve production build
+```
