@@ -27,11 +27,11 @@ export function ReserveSection({ finish, onOpenReserve, onJumpTo }: ReserveSecti
               Ships in {finish.name}, tuned by hand with pre-lubed linear switches and double-shot
               Cherry PBT keycaps—or choose the barebones CNC kit to bring your own switch recipe.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
               <button
                 type="button"
                 onClick={onOpenReserve}
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-xs font-medium uppercase tracking-[0.14em] text-ground-elevated transition-colors hover:bg-accent cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ink px-6 py-3 text-xs font-medium uppercase tracking-[0.14em] text-ground-elevated transition-colors hover:bg-accent cursor-pointer"
               >
                 <span>Reserve · From ${finish.basePriceUsd - 45}</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -39,7 +39,7 @@ export function ReserveSection({ finish, onOpenReserve, onJumpTo }: ReserveSecti
               <button
                 type="button"
                 onClick={() => onJumpTo("specs")}
-                className="rounded-full border border-line-strong px-5 py-3 text-xs font-medium text-ink transition-colors hover:bg-ground-elevated cursor-pointer"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-line-strong px-5 py-3 text-xs font-medium text-ink transition-colors hover:bg-ground-elevated cursor-pointer"
               >
                 Review Full Specs
               </button>

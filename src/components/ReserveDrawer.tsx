@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { X, CheckCircle2 } from "lucide-react";
 import {
   FINISHES,
@@ -29,14 +29,26 @@ export function ReserveDrawer({
   const [buildType, setBuildType] = useState<"assembled" | "barebones">("assembled");
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    returnFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeBtnRef.current?.focus();
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      const prev = returnFocusRef.current;
+      if (prev) {
+        requestAnimationFrame(() => prev.focus());
+      }
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -61,8 +73,9 @@ export function ReserveDrawer({
       className="fixed inset-0 z-50 flex justify-end bg-graphite/60 backdrop-blur-sm"
     >
       <div
+        data-lenis-prevent
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto bg-ground-elevated p-5 sm:p-7 text-ink shadow-2xl border-l border-line-strong"
+        className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto overscroll-contain bg-ground-elevated p-5 sm:p-7 text-ink shadow-2xl border-l border-line-strong"
       >
         <div>
           <div className="flex items-center justify-between border-b border-line pb-3.5">
@@ -73,10 +86,11 @@ export function ReserveDrawer({
               </h2>
             </div>
             <button
+              ref={closeBtnRef}
               type="button"
               aria-label="Close configurator"
               onClick={onClose}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-strong hover:bg-ink hover:text-ground cursor-pointer"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line-strong hover:bg-ink hover:text-ground cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -120,7 +134,7 @@ export function ReserveDrawer({
                   setSubmitted(false);
                   onClose();
                 }}
-                className="mt-6 w-full rounded-full bg-ink py-2.5 text-xs font-medium text-ground-elevated hover:bg-accent cursor-pointer"
+                className="mt-6 min-h-[44px] w-full rounded-full bg-ink py-2.5 text-xs font-medium text-ground-elevated hover:bg-accent cursor-pointer"
               >
                 Done
               </button>
@@ -134,7 +148,7 @@ export function ReserveDrawer({
                   <button
                     type="button"
                     onClick={() => setBuildType("assembled")}
-                    className={`rounded-xl border p-4 text-left transition-all cursor-pointer ${
+                    className={`rounded-xl border p-3.5 sm:p-4 text-left transition-all cursor-pointer ${
                       buildType === "assembled"
                         ? "border-ink bg-ground shadow-sm"
                         : "border-line hover:border-line-strong"
@@ -153,7 +167,7 @@ export function ReserveDrawer({
                   <button
                     type="button"
                     onClick={() => setBuildType("barebones")}
-                    className={`rounded-xl border p-4 text-left transition-all cursor-pointer ${
+                    className={`rounded-xl border p-3.5 sm:p-4 text-left transition-all cursor-pointer ${
                       buildType === "barebones"
                         ? "border-ink bg-ground shadow-sm"
                         : "border-line hover:border-line-strong"
@@ -189,7 +203,7 @@ export function ReserveDrawer({
                       >
                         <div className="flex items-center gap-3">
                           <span
-                            className="h-5 w-5 rounded-full border border-black/20"
+                            className="h-5 w-5 rounded-full border border-black/20 shrink-0"
                             style={{ backgroundColor: f.swatchCase }}
                           />
                           <div>
@@ -197,7 +211,7 @@ export function ReserveDrawer({
                             <span className="text-[11px] text-ink-soft">{f.weightLabel}</span>
                           </div>
                         </div>
-                        <span className="font-mono text-xs tabular-nums">
+                        <span className="font-mono text-xs tabular-nums shrink-0">
                           {active ? "Selected" : `$${f.basePriceUsd}`}
                         </span>
                       </button>
@@ -212,20 +226,20 @@ export function ReserveDrawer({
                   <label className="eyebrow text-ink-muted block mb-2.5">
                     03 · Pre-Lubed Switch Pairing
                   </label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
                     {SOUND_PROFILES.map((s) => (
                       <button
                         key={s.id}
                         type="button"
                         onClick={() => onSelectSound(s.id)}
-                        className={`rounded-xl border p-3 text-left cursor-pointer ${
+                        className={`flex min-[420px]:block items-center justify-between rounded-xl border p-3 text-left cursor-pointer ${
                           s.id === soundId
                             ? "border-ink bg-ground"
                             : "border-line hover:border-line-strong"
                         }`}
                       >
                         <span className="block text-xs font-medium">{s.shortName}</span>
-                        <span className="mt-1 block text-[10px] text-ink-soft leading-tight">
+                        <span className="min-[420px]:mt-1 block text-[10.5px] text-ink-soft leading-tight">
                           {s.force.split("/")[0]}
                         </span>
                       </button>
@@ -258,7 +272,7 @@ export function ReserveDrawer({
                 </div>
                 <button
                   type="submit"
-                  className="mt-4 w-full rounded-full bg-ink py-3 text-xs font-medium uppercase tracking-[0.14em] text-ground-elevated transition-colors hover:bg-accent cursor-pointer"
+                  className="mt-4 min-h-[44px] w-full rounded-full bg-ink py-3 text-xs font-medium uppercase tracking-[0.14em] text-ground-elevated transition-colors hover:bg-accent cursor-pointer"
                 >
                   Request Batch 01 Slot · ${totalUsd}
                 </button>

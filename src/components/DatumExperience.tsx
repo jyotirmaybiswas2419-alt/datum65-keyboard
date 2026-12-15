@@ -20,6 +20,7 @@ export function DatumExperience() {
   const [finishId, setFinishId] = useState<FinishSpec["id"]>("graphite");
   const [soundId, setSoundId] = useState<SoundProfile["id"]>("linear");
   const [reserveOpen, setReserveOpen] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const lenisRef = useRef<Lenis | null>(null);
 
@@ -32,7 +33,7 @@ export function DatumExperience() {
     gsap.registerPlugin(ScrollTrigger);
 
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.0,
       smoothWheel: true,
     });
     lenisRef.current = lenis;
@@ -44,26 +45,61 @@ export function DatumExperience() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    let cancelled = false;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) ScrollTrigger.refresh();
+      });
+    }
+
     return () => {
+      cancelled = true;
       gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;
     };
   }, []);
 
+  const anyModalOpen = reserveOpen || lightboxOpen;
+
   useEffect(() => {
-    if (!lenisRef.current) return;
-    if (reserveOpen) lenisRef.current.stop();
-    else lenisRef.current.start();
-  }, [reserveOpen]);
+    const lenis = lenisRef.current;
+    if (anyModalOpen) {
+      lenis?.stop();
+      document.documentElement.classList.add("lenis-stopped");
+    } else {
+      document.documentElement.classList.remove("lenis-stopped");
+      lenis?.start();
+    }
+    return () => {
+      document.documentElement.classList.remove("lenis-stopped");
+    };
+  }, [anyModalOpen]);
 
   const handleJumpTo = useCallback((id: string) => {
+    if (id === "overview") {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
     const el = document.getElementById(id);
     if (!el) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: id === "overview" ? 0 : -24 });
+      // Target elements already declare scroll-mt-14 (56px fixed header clearance)
+      lenisRef.current.scrollTo(el, { offset: 0 });
     } else {
       el.scrollIntoView({ behavior: "smooth" });
+    }
+  }, []);
+
+  const handleScrollToY = useCallback((y: number) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(y);
+    } else {
+      window.scrollTo({ top: y, behavior: "smooth" });
     }
   }, []);
 
@@ -79,10 +115,11 @@ export function DatumExperience() {
         <HeroExplodedTour
           finish={activeFinish}
           onJumpTo={handleJumpTo}
+          onScrollToY={handleScrollToY}
           onOpenReserve={() => setReserveOpen(true)}
         />
         <PhilosophySection />
-        <MacroCraftSection />
+        <MacroCraftSection onLightboxChange={setLightboxOpen} />
         <AcousticSoundLab
           finish={activeFinish}
           soundId={soundId}

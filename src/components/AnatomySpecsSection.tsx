@@ -12,7 +12,7 @@ export function AnatomySpecsSection() {
     EXPLODED_LAYERS.find((l) => l.id === selectedLayerId) ?? EXPLODED_LAYERS[0];
 
   return (
-    <section id="specs" className="relative z-10 scroll-mt-16 border-t border-line bg-ground py-24 sm:py-32">
+    <section id="specs" className="relative z-10 scroll-mt-14 border-t border-line bg-ground py-20 sm:py-32">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         {/* Part 1: 8-Layer Interactive Anatomy */}
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -23,11 +23,11 @@ export function AnatomySpecsSection() {
             </h2>
           </div>
 
-          <div className="inline-flex rounded-full border border-line bg-ground-elevated p-1">
+          <div className="inline-flex self-start w-fit md:self-auto rounded-full border border-line bg-ground-elevated p-1">
             <button
               type="button"
               onClick={() => setDiagramView("exploded")}
-              className={`rounded-full px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+              className={`min-h-[38px] rounded-full px-3.5 sm:px-4 py-1.5 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer whitespace-nowrap ${
                 diagramView === "exploded"
                   ? "bg-ink text-ground-elevated"
                   : "text-ink-soft hover:text-ink"
@@ -38,7 +38,7 @@ export function AnatomySpecsSection() {
             <button
               type="button"
               onClick={() => setDiagramView("top")}
-              className={`rounded-full px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+              className={`min-h-[38px] rounded-full px-3.5 sm:px-4 py-1.5 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer whitespace-nowrap ${
                 diagramView === "top"
                   ? "bg-ink text-ground-elevated"
                   : "text-ink-soft hover:text-ink"
@@ -49,11 +49,12 @@ export function AnatomySpecsSection() {
           </div>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+        <div className="mt-10 sm:mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
           {/* Left Visual Architecture Plate */}
           <div className="lg:col-span-7 overflow-hidden rounded-2xl border border-line bg-ground-elevated">
             <div className="aspect-[16/10] w-full overflow-hidden">
               <Image
+                key={diagramView}
                 src={
                   diagramView === "exploded"
                     ? "/renders/08_exploded_view.webp"
@@ -67,10 +68,10 @@ export function AnatomySpecsSection() {
                 width={2400}
                 height={1350}
                 loading="eager"
-                className="h-full w-full object-cover object-center transition-opacity duration-300"
+                className="h-full w-full object-cover object-center"
               />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-5 sm:px-6 py-4">
               <div>
                 <span className="eyebrow text-accent-deep">
                   Layer {activeLayer.indexLabel} · {activeLayer.rootName}
@@ -100,24 +101,25 @@ export function AnatomySpecsSection() {
                 <button
                   key={layer.id}
                   type="button"
+                  aria-expanded={active}
                   onClick={() => setSelectedLayerId(layer.id)}
-                  className={`flex w-full items-start gap-4 py-4 px-3 text-left transition-colors cursor-pointer ${
+                  className={`flex w-full items-start gap-3.5 sm:gap-4 py-4 px-3 text-left transition-colors cursor-pointer ${
                     active ? "bg-ground-elevated" : "hover:bg-ground-elevated/50"
                   }`}
                 >
                   <span
-                    className={`mt-0.5 font-mono text-xs tabular-nums ${
+                    className={`mt-0.5 font-mono text-xs tabular-nums shrink-0 ${
                       active ? "text-accent font-semibold" : "text-ink-muted"
                     }`}
                   >
                     {layer.indexLabel}
                   </span>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-3">
                       <span className="font-display text-sm sm:text-base font-medium text-ink">
                         {layer.title}
                       </span>
-                      <span className="font-mono text-[10.5px] text-ink-muted tabular-nums">
+                      <span className="font-mono text-[10.5px] text-ink-muted tabular-nums whitespace-nowrap shrink-0 mt-0.5">
                         {layer.thicknessMm}
                       </span>
                     </div>
@@ -137,7 +139,7 @@ export function AnatomySpecsSection() {
         </div>
 
         {/* Part 2: Complete Technical Specification Grid */}
-        <div className="mt-24 border-t border-line pt-16">
+        <div className="mt-20 sm:mt-24 border-t border-line pt-14 sm:pt-16">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <p className="eyebrow text-ink-soft">Full Specification</p>
@@ -151,11 +153,11 @@ export function AnatomySpecsSection() {
             </div>
 
             <div className="lg:col-span-8">
-              <dl className="grid grid-cols-1 divide-y divide-line border-y border-line sm:grid-cols-2 sm:gap-x-8">
+              <dl className="grid grid-cols-1 border-t border-line sm:grid-cols-2 sm:gap-x-8">
                 {SPECS_TABLE.map((row) => (
                   <div
                     key={row.label}
-                    className="flex flex-col justify-between py-4 sm:py-4.5 border-line"
+                    className="flex flex-col justify-between border-b border-line py-4 sm:py-4.5"
                   >
                     <dt className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-muted">
                       {row.label}

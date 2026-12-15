@@ -25,8 +25,8 @@ export function Footer({ onJumpTo }: FooterProps) {
             </p>
             <button
               type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="mt-8 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-on-dark-soft transition-colors hover:text-ink-on-dark cursor-pointer"
+              onClick={() => onJumpTo("overview")}
+              className="mt-6 inline-flex min-h-[44px] items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-on-dark-soft transition-colors hover:text-ink-on-dark cursor-pointer"
             >
               <span>Back to top</span>
               <ArrowUp className="h-3.5 w-3.5 text-accent" />
@@ -35,7 +35,7 @@ export function Footer({ onJumpTo }: FooterProps) {
 
           <div className="md:col-span-3 md:col-start-8">
             <p className="eyebrow text-ink-on-dark-soft">Product</p>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-3 space-y-0.5 text-sm">
               {[
                 ["overview", "Overview"],
                 ["exploded", "Exploded Disassembly"],
@@ -48,7 +48,7 @@ export function Footer({ onJumpTo }: FooterProps) {
                   <button
                     type="button"
                     onClick={() => onJumpTo(id)}
-                    className="text-ink-on-dark-soft transition-colors hover:text-ink-on-dark cursor-pointer"
+                    className="inline-flex min-h-[40px] items-center text-ink-on-dark-soft transition-colors hover:text-ink-on-dark cursor-pointer"
                   >
                     {label}
                   </button>

@@ -123,18 +123,14 @@ export function AcousticSoundLab({ finish, soundId, onSelectSound }: AcousticSou
 
     let visible = false;
     let raf = 0;
-    const io = new IntersectionObserver(
-      (entries) => {
-        visible = entries[0]?.isIntersecting ?? false;
-      },
-      { threshold: 0.05 }
-    );
-    io.observe(sec);
-
     const buf = new Uint8Array(128);
+
     const draw = () => {
+      if (!visible) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(draw);
-      if (!visible) return;
 
       const w = canvas.width;
       const h = canvas.height;
@@ -166,7 +162,20 @@ export function AcousticSoundLab({ finish, soundId, onSelectSound }: AcousticSou
       }
       ctx2d.stroke();
     };
-    draw();
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? false;
+        if (visible && raf === 0) {
+          raf = requestAnimationFrame(draw);
+        } else if (!visible && raf !== 0) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(sec);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -178,7 +187,7 @@ export function AcousticSoundLab({ finish, soundId, onSelectSound }: AcousticSou
     <section
       id="sound"
       ref={sectionRef}
-      className="relative z-10 scroll-mt-16 overflow-hidden bg-graphite py-24 sm:py-32 text-ink-on-dark"
+      className="relative z-10 scroll-mt-14 overflow-hidden bg-graphite py-20 sm:py-32 text-ink-on-dark"
     >
       {/* Subtle overhead charcoal mood light matching Dark_Studio Cycles setup */}
       <div
@@ -220,8 +229,8 @@ export function AcousticSoundLab({ finish, soundId, onSelectSound }: AcousticSou
         </div>
 
         {/* Interactive Synthesizer Controls */}
-        <div className="mt-14 rounded-2xl border border-line-on-dark bg-graphite-surface/90 p-5 sm:p-7">
-          <div className="flex flex-col gap-5 border-b border-line-on-dark pb-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-12 sm:mt-14 rounded-2xl border border-line-on-dark bg-graphite-surface/90 p-4 sm:p-7">
+          <div className="flex flex-col gap-4 sm:gap-5 border-b border-line-on-dark pb-5 sm:pb-6 lg:flex-row lg:items-center lg:justify-between">
             {/* Switch Profile Switcher */}
             <div className="flex flex-wrap items-center gap-2">
               {SOUND_PROFILES.map((profile) => {
@@ -230,14 +239,15 @@ export function AcousticSoundLab({ finish, soundId, onSelectSound }: AcousticSou
                   <button
                     key={profile.id}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => {
                       soundEngine.unlock();
                       onSelectSound(profile.id);
                     }}
-                    className={`rounded-full px-4 py-2 text-xs font-medium transition-all cursor-pointer ${
+                    className={`min-h-[38px] rounded-full border px-3.5 sm:px-4 py-2 text-xs font-medium transition-all cursor-pointer ${
                       selected
-                        ? "bg-accent text-white shadow-[0_0_24px_rgba(200,75,34,0.32)]"
-                        : "border border-line-on-dark bg-white/5 text-ink-on-dark-soft hover:bg-white/10 hover:text-ink-on-dark"
+                        ? "border-transparent bg-accent text-white shadow-[0_0_24px_rgba(200,75,34,0.32)]"
+                        : "border-line-on-dark bg-white/5 text-ink-on-dark-soft hover:bg-white/10 hover:text-ink-on-dark"
                     }`}
                   >
                     {profile.shortName}
@@ -247,41 +257,45 @@ export function AcousticSoundLab({ finish, soundId, onSelectSound }: AcousticSou
             </div>
 
             {/* Waveform & Live Controls */}
-            <div className="flex flex-wrap items-center gap-3">
-              <canvas
-                ref={canvasWaveRef}
-                width={180}
-                height={36}
-                aria-label="Live acoustic waveform"
-                className="rounded-lg border border-line-on-dark bg-black/35"
-              />
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+              <div className="flex items-center justify-between gap-2.5 sm:justify-start">
+                <canvas
+                  ref={canvasWaveRef}
+                  width={180}
+                  height={38}
+                  aria-label="Live acoustic waveform"
+                  className="h-[38px] min-w-[140px] flex-1 sm:w-[180px] sm:flex-none rounded-lg border border-line-on-dark bg-black/35"
+                />
+
+                <button
+                  type="button"
+                  aria-label={soundOn ? "Mute switch sound" : "Enable switch sound"}
+                  aria-pressed={soundOn}
+                  onClick={() => {
+                    soundEngine.unlock();
+                    setSoundOn((v) => !v);
+                  }}
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line-on-dark bg-white/5 text-ink-on-dark hover:bg-white/10 cursor-pointer"
+                >
+                  {soundOn ? <Volume2 className="h-4 w-4 text-accent" /> : <VolumeX className="h-4 w-4" />}
+                </button>
+              </div>
 
               <button
                 type="button"
+                aria-pressed={captureActive}
                 onClick={() => {
                   soundEngine.unlock();
                   setCaptureActive((v) => !v);
                 }}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono uppercase tracking-[0.12em] transition-all cursor-pointer ${
+                className={`inline-flex min-h-[40px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border px-4 py-2 text-xs font-mono uppercase tracking-[0.12em] transition-all cursor-pointer ${
                   captureActive
-                    ? "border border-accent bg-accent/15 text-accent"
-                    : "border border-line-on-dark bg-white/5 text-ink-on-dark-soft hover:text-ink-on-dark"
+                    ? "border-accent bg-accent/15 text-accent"
+                    : "border-line-on-dark bg-white/5 text-ink-on-dark-soft hover:text-ink-on-dark"
                 }`}
               >
-                <KeyboardIcon className="h-3.5 w-3.5" />
+                <KeyboardIcon className="h-3.5 w-3.5 shrink-0" />
                 <span>{captureActive ? "Physical Keys: Active" : "Use Physical Keyboard"}</span>
-              </button>
-
-              <button
-                type="button"
-                aria-label={soundOn ? "Mute switch sound" : "Enable switch sound"}
-                onClick={() => {
-                  soundEngine.unlock();
-                  setSoundOn((v) => !v);
-                }}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-on-dark bg-white/5 text-ink-on-dark hover:bg-white/10 cursor-pointer"
-              >
-                {soundOn ? <Volume2 className="h-4 w-4 text-accent" /> : <VolumeX className="h-4 w-4" />}
               </button>
             </div>
           </div>
@@ -297,37 +311,48 @@ export function AcousticSoundLab({ finish, soundId, onSelectSound }: AcousticSou
               </p>
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl border border-line-on-dark bg-black/40 px-4 py-2 font-mono text-xs">
-              <span className="text-ink-on-dark-soft max-w-[200px] sm:max-w-[260px] truncate">
-                {typedText || <span className="opacity-40">type here...</span>}
-                <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-accent align-middle" />
-              </span>
-              <span className="h-4 w-px bg-line-on-dark" />
-              <span className="text-[10px] uppercase text-ink-on-dark-soft tabular-nums">
-                {keyCount} hits · {lastKeyName}
-              </span>
-              <button
-                type="button"
-                aria-label="Reset text buffer"
-                onClick={() => {
-                  setTypedText("");
-                  setKeyCount(0);
-                  setLastKeyName("READY");
-                }}
-                className="text-ink-on-dark-soft hover:text-ink-on-dark cursor-pointer"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-              </button>
+            <div className="flex min-w-0 items-center justify-between gap-2.5 rounded-xl border border-line-on-dark bg-black/40 px-3 sm:px-4 py-2 font-mono text-xs">
+              <div className="flex min-w-0 flex-1 items-center sm:max-w-[260px]">
+                <span className="truncate text-ink-on-dark-soft">
+                  {typedText || <span className="opacity-40">type here...</span>}
+                </span>
+                <span className="ml-0.5 inline-block h-3.5 w-1.5 shrink-0 animate-pulse bg-accent" />
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="h-4 w-px bg-line-on-dark" />
+                <span className="text-[10px] uppercase text-ink-on-dark-soft tabular-nums whitespace-nowrap">
+                  {keyCount} hits · {lastKeyName}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Reset text buffer"
+                  onClick={() => {
+                    setTypedText("");
+                    setKeyCount(0);
+                    setLastKeyName("READY");
+                  }}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-on-dark-soft hover:bg-white/10 hover:text-ink-on-dark cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           </div>
 
+          {/* Mobile swipe cue above horizontally scrollable 68-key deck */}
+          <div className="mt-5 mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-ink-on-dark-soft md:hidden">
+            <span>68-Key ANSI Deck · Tap to play</span>
+            <span className="text-accent">Swipe →</span>
+          </div>
+
           {/* Interactive 16.25u x 5.0u Exploded-65% Virtual Keyboard */}
-          <div className="mt-7 overflow-x-auto pb-2">
+          <div className="md:mt-7 overflow-x-auto pb-2 overscroll-x-contain">
             <div
               className="mx-auto min-w-[680px] max-w-[960px] rounded-2xl p-3 sm:p-4 border border-white/10 shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
               style={{ backgroundColor: finish.swatchCase }}
             >
-              <div className="flex flex-col gap-1.5 rounded-xl bg-[#0b0c0e]/85 p-2 sm:p-2.5">
+              <div className="flex flex-col gap-1.5 rounded-xl bg-[#0b0c0e] p-2 sm:p-2.5">
                 {ROW_NUMS.map((rowNum) => {
                   const rowKeys = ANSI_KEYS.filter((k) => k.row === rowNum);
                   return (
@@ -362,6 +387,7 @@ export function AcousticSoundLab({ finish, soundId, onSelectSound }: AcousticSou
                               triggerKeyPress(k, true);
                             }}
                             onPointerUp={() => triggerKeyPress(k, false)}
+                            onPointerCancel={() => triggerKeyPress(k, false)}
                             onPointerLeave={() => triggerKeyPress(k, false)}
                             style={{
                               gridColumn: `${colStart} / span ${colSpan}`,
@@ -372,19 +398,19 @@ export function AcousticSoundLab({ finish, soundId, onSelectSound }: AcousticSou
                                 ? "inset 0 2px 6px rgba(0,0,0,0.42), 0 0 0 1px rgba(200,75,34,0.85)"
                                 : "inset 0 -3px 0 rgba(0,0,0,0.22), 0 1px 2px rgba(0,0,0,0.35)",
                             }}
-                            className="relative flex h-10 sm:h-12 select-none flex-col justify-between rounded-[6px] px-2 py-1.5 text-left transition-transform duration-75 cursor-pointer focus:outline-none"
+                            className="relative flex h-11 sm:h-12 select-none flex-col justify-between rounded-[6px] px-1 sm:px-2 py-1.5 text-left transition-transform duration-75 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                           >
                             {k.sub ? (
                               <>
-                                <span className="font-sans text-[9px] leading-none opacity-80">
+                                <span className="font-sans text-[8px] sm:text-[9px] leading-none opacity-80">
                                   {k.sub}
                                 </span>
-                                <span className="font-sans text-[11px] font-medium leading-none">
+                                <span className="font-sans text-[10px] sm:text-[11px] font-medium leading-none">
                                   {k.main}
                                 </span>
                               </>
                             ) : (
-                              <span className="font-sans text-[10px] sm:text-[11px] font-medium tracking-tight leading-none">
+                              <span className="font-sans text-[9px] sm:text-[11px] font-medium tracking-tighter sm:tracking-tight leading-none">
                                 {k.main}
                               </span>
                             )}

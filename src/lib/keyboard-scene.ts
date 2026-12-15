@@ -47,6 +47,7 @@ export class KeyboardStageController {
   private keycapMeshes = new Map<string, { obj: THREE.Object3D; restY: number; offset: number; targetOffset: number }>();
   private textureLoader = new THREE.TextureLoader();
   private atlasCache = new Map<string, THREE.Texture>();
+  private finishSeq = 0;
 
   private shadowPlane: THREE.Mesh | null = null;
   private targetProgress = 0;
@@ -58,6 +59,8 @@ export class KeyboardStageController {
   private paused = false;
   private disposed = false;
   private rafId: number | null = null;
+  private lastFrameTs = 0;
+  private currentPresetId: StudioCameraPreset = "hero";
   private resizeObserver: ResizeObserver;
 
   private onLoaded?: () => void;
@@ -127,9 +130,14 @@ export class KeyboardStageController {
       this.controls.dampingFactor = 0.06;
       this.controls.enablePan = false;
       this.controls.enableZoom = true;
-      this.controls.minDistance = 0.18;
-      this.controls.maxDistance = 1.25;
-      this.controls.target.set(...preset.target);
+      this.controls.minDistance = 0.14;
+      this.controls.maxDistance = 2.4;
+      const framed = this.computeStudioPresetPose("hero");
+      this.camera.position.copy(framed.pos);
+      this.camera.fov = framed.fov;
+      this.camera.updateProjectionMatrix();
+      this.controls.target.copy(framed.target);
+      this.controls.update();
       this.controls.addEventListener("start", () => {
         this.camTween.active = false;
       });
@@ -139,7 +147,7 @@ export class KeyboardStageController {
     this.resizeObserver.observe(this.container);
 
     this.loadModel();
-    this.animate();
+    this.startLoop();
   }
 
   private setupLights() {
@@ -279,7 +287,24 @@ export class KeyboardStageController {
   }
 
   public setPaused(paused: boolean) {
+    if (this.paused === paused || this.disposed) return;
     this.paused = paused;
+    if (paused) {
+      if (this.rafId !== null) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    } else {
+      this.lastFrameTs = 0;
+      this.startLoop();
+    }
+  }
+
+  public setOrbitEnabled(enabled: boolean) {
+    if (!this.controls) return;
+    this.controls.enabled = enabled;
+    // Let vertical page scroll pass untouched on touch screens unless interactive orbit is armed
+    this.renderer.domElement.style.touchAction = enabled ? "none" : "pan-y";
   }
 
   public pressKey(keyId: string, down: boolean) {
@@ -288,11 +313,34 @@ export class KeyboardStageController {
     entry.targetOffset = down ? -0.0036 : 0;
   }
 
-  public setCameraPreset(presetId: StudioCameraPreset) {
+  private computeStudioPresetPose(presetId: StudioCameraPreset) {
     const p = CAMERA_PRESETS[presetId];
-    this.camTween.goalPos.set(...p.pos);
-    this.camTween.goalTarget.set(...p.target);
-    this.camTween.goalFov = p.fov;
+    const basePos = new THREE.Vector3(...p.pos);
+    const target = new THREE.Vector3(...p.target);
+    const aspect = this.camera.aspect || 1.5;
+
+    if (aspect >= 1.1) {
+      return { pos: basePos, target, fov: p.fov };
+    }
+
+    // Scale distance back on portrait viewports so full width stays cleanly inside the stage
+    const rawPull = 1.32 / Math.max(0.45, aspect);
+    const cap = presetId === "exploded" ? 1.48 : presetId === "usbc" ? 1.4 : 2.15;
+    const pull = Math.max(1.0, Math.min(cap, rawPull));
+    const offset = basePos.clone().sub(target).multiplyScalar(pull);
+    return {
+      pos: target.clone().add(offset),
+      target,
+      fov: p.fov,
+    };
+  }
+
+  public setCameraPreset(presetId: StudioCameraPreset) {
+    this.currentPresetId = presetId;
+    const framed = this.computeStudioPresetPose(presetId);
+    this.camTween.goalPos.copy(framed.pos);
+    this.camTween.goalTarget.copy(framed.target);
+    this.camTween.goalFov = framed.fov;
     this.camTween.active = true;
 
     if (this.shadowPlane) {
@@ -302,6 +350,7 @@ export class KeyboardStageController {
   }
 
   public async applyFinish(finish: FinishSpec) {
+    const reqId = ++this.finishSeq;
     for (const m of this.caseMaterials) {
       m.color.set(finish.caseColorHex);
       m.roughness = finish.caseRoughness;
@@ -329,8 +378,14 @@ export class KeyboardStageController {
           reject
         );
       });
+      if (this.disposed) {
+        tex.dispose();
+        return;
+      }
       this.atlasCache.set(finish.id, tex);
     }
+
+    if (this.disposed || reqId !== this.finishSeq) return;
 
     for (const m of this.keycapMaterials) {
       m.map = tex;
@@ -342,18 +397,19 @@ export class KeyboardStageController {
     const p = this.currentProgress;
     const aspect = this.camera.aspect || 1.6;
     const isPortrait = aspect < 1.05;
-    const pull = isPortrait ? Math.min(2.05, 1.15 / Math.max(0.45, aspect)) : 1.0;
+    const pull = isPortrait ? Math.min(2.3, 1.2 / Math.max(0.36, aspect)) : 1.0;
 
-    // Frame hero slightly low & right on desktop so left editorial copy never overlaps keys;
-    // then glide cleanly to balanced centered overview as layers explode.
+    // Desktop places hero low-right clearing editorial copy; portrait centers cleanly and lifts exploded layers clear of the bottom card.
     const pos0 = new THREE.Vector3(-0.34 * pull, 0.27 * pull, 0.49 * pull);
-    const tgt0 = new THREE.Vector3(isPortrait ? 0 : -0.055, isPortrait ? 0.095 : 0.084, 0.01);
+    const tgt0 = new THREE.Vector3(isPortrait ? 0 : -0.055, isPortrait ? 0.088 : 0.084, 0.01);
 
-    const posMid = new THREE.Vector3(-0.47 * pull, 0.34 * pull, 0.62 * pull);
-    const tgtMid = new THREE.Vector3(isPortrait ? 0 : -0.02, 0.088, 0);
+    const midPull = isPortrait ? pull * 1.06 : 1.0;
+    const posMid = new THREE.Vector3(-0.47 * midPull, 0.34 * midPull, 0.62 * midPull);
+    const tgtMid = new THREE.Vector3(isPortrait ? 0 : -0.02, isPortrait ? 0.048 : 0.088, 0);
 
-    const posEnd = new THREE.Vector3(-0.56 * pull, 0.41 * pull, 0.78 * pull);
-    const tgtEnd = new THREE.Vector3(0, 0.142, 0);
+    const endPull = isPortrait ? pull * 1.12 : 1.0;
+    const posEnd = new THREE.Vector3(-0.56 * endPull, 0.42 * endPull, 0.78 * endPull);
+    const tgtEnd = new THREE.Vector3(0, isPortrait ? 0.042 : 0.142, 0);
 
     const pos = new THREE.Vector3();
     const tgt = new THREE.Vector3();
@@ -382,14 +438,23 @@ export class KeyboardStageController {
     }
   }
 
-  private animate = () => {
-    if (this.disposed) return;
+  private startLoop() {
+    if (this.rafId !== null || this.paused || this.disposed) return;
     this.rafId = requestAnimationFrame(this.animate);
-    if (this.paused) return;
+  }
 
-    this.currentProgress += (this.targetProgress - this.currentProgress) * 0.14;
-    this.smoothPtrX += (this.pointerX - this.smoothPtrX) * 0.08;
-    this.smoothPtrY += (this.pointerY - this.smoothPtrY) * 0.08;
+  private animate = (ts: number) => {
+    this.rafId = null;
+    if (this.disposed || this.paused) return;
+    this.rafId = requestAnimationFrame(this.animate);
+
+    const dtMs = this.lastFrameTs ? Math.min(48, ts - this.lastFrameTs) : 16.6667;
+    this.lastFrameTs = ts;
+    const step = (baseAlpha: number) => 1 - Math.pow(1 - baseAlpha, dtMs / 16.6667);
+
+    this.currentProgress += (this.targetProgress - this.currentProgress) * step(0.14);
+    this.smoothPtrX += (this.pointerX - this.smoothPtrX) * step(0.08);
+    this.smoothPtrY += (this.pointerY - this.smoothPtrY) * step(0.08);
 
     if (this.mixer && this.action) {
       // Three.js requires setting action.time + mixer.update(0) when action.paused is true
@@ -399,9 +464,10 @@ export class KeyboardStageController {
     }
 
     // Smooth keycap press kinematics
+    const keyAlpha = step(0.42);
     for (const k of this.keycapMeshes.values()) {
       if (Math.abs(k.offset - k.targetOffset) > 0.00005) {
-        k.offset += (k.targetOffset - k.offset) * 0.42;
+        k.offset += (k.targetOffset - k.offset) * keyAlpha;
         k.obj.position.y = k.restY + k.offset;
       }
     }
@@ -410,10 +476,11 @@ export class KeyboardStageController {
       this.updateTourCamera();
     } else if (this.controls) {
       if (this.camTween.active) {
-        this.camera.position.lerp(this.camTween.goalPos, 0.09);
-        this.controls.target.lerp(this.camTween.goalTarget, 0.09);
+        const camAlpha = step(0.09);
+        this.camera.position.lerp(this.camTween.goalPos, camAlpha);
+        this.controls.target.lerp(this.camTween.goalTarget, camAlpha);
         if (Math.abs(this.camera.fov - this.camTween.goalFov) > 0.05) {
-          this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, this.camTween.goalFov, 0.09);
+          this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, this.camTween.goalFov, camAlpha);
           this.camera.updateProjectionMatrix();
         }
         if (
@@ -433,14 +500,24 @@ export class KeyboardStageController {
     if (this.disposed) return;
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
+    if (this.mode === "studio") {
+      const framed = this.computeStudioPresetPose(this.currentPresetId);
+      this.camTween.goalPos.copy(framed.pos);
+      this.camTween.goalTarget.copy(framed.target);
+      this.camTween.goalFov = framed.fov;
+      this.camTween.active = true;
+    }
   }
 
   public dispose() {
     this.disposed = true;
+    this.finishSeq += 1;
     if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+    this.rafId = null;
     this.resizeObserver.disconnect();
     this.controls?.dispose();
 

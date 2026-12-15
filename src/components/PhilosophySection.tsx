@@ -54,8 +54,8 @@ export function PhilosophySection() {
         ease: "none",
         scrollTrigger: {
           trigger: el,
-          start: "top 72%",
-          end: "center 42%",
+          start: "top 78%",
+          end: "bottom 82%",
           scrub: true,
         },
       }

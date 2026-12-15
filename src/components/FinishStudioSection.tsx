@@ -1,10 +1,18 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Rotate3d, Check } from "lucide-react";
 import { FINISHES, type FinishSpec } from "@/lib/keyboard-data";
 import { KeyboardStageController, type StudioCameraPreset } from "@/lib/keyboard-scene";
+
+function subscribeCoarsePointer(onChange: () => void) {
+  const mq = window.matchMedia("(pointer: coarse)");
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+const getCoarsePointer = () => window.matchMedia("(pointer: coarse)").matches;
+const getServerCoarsePointer = () => false;
 
 interface FinishStudioSectionProps {
   finish: FinishSpec;
@@ -30,6 +38,12 @@ export function FinishStudioSection({
   const ctrlRef = useRef<KeyboardStageController | null>(null);
   const [ready, setReady] = useState(false);
   const [camPreset, setCamPreset] = useState<StudioCameraPreset>("hero");
+  const isTouchDevice = useSyncExternalStore(
+    subscribeCoarsePointer,
+    getCoarsePointer,
+    getServerCoarsePointer
+  );
+  const [touchOrbitActive, setTouchOrbitActive] = useState(false);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -38,7 +52,10 @@ export function FinishStudioSection({
     const ctrl = new KeyboardStageController({
       container: host,
       mode: "studio",
-      onLoaded: () => setReady(true),
+      onLoaded: () => {
+        setReady(true);
+        ctrl.setOrbitEnabled(!getCoarsePointer());
+      },
     });
     ctrlRef.current = ctrl;
 
@@ -65,13 +82,21 @@ export function FinishStudioSection({
     }
   }, [finish, ready]);
 
+  useEffect(() => {
+    if (!ready || !ctrlRef.current) return;
+    ctrlRef.current.setOrbitEnabled(!isTouchDevice || touchOrbitActive);
+  }, [isTouchDevice, touchOrbitActive, ready]);
+
   const handlePreset = (id: StudioCameraPreset) => {
     setCamPreset(id);
     ctrlRef.current?.setCameraPreset(id);
   };
 
   return (
-    <section id="finishes" className="relative z-10 scroll-mt-16 border-t border-line bg-ground py-24 sm:py-32">
+    <section
+      id="finishes"
+      className="relative z-10 scroll-mt-14 border-t border-line bg-ground py-20 sm:py-32"
+    >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
@@ -89,8 +114,8 @@ export function FinishStudioSection({
         </div>
 
         {/* Interactive 3D Inspection Stage */}
-        <div className="mt-12 overflow-hidden rounded-3xl border border-line-strong/60 bg-ground-elevated shadow-[0_30px_90px_rgba(22,23,26,0.08)]">
-          <div className="relative h-[420px] sm:h-[520px] w-full">
+        <div className="mt-10 sm:mt-12 overflow-hidden rounded-3xl border border-line-strong/60 bg-ground-elevated shadow-[0_30px_90px_rgba(22,23,26,0.08)]">
+          <div className="relative h-[360px] sm:h-[500px] w-full">
             <Image
               src="/renders/10_editorial_studio.webp"
               alt="DATUM 65 interactive finish turntable preview"
@@ -102,19 +127,46 @@ export function FinishStudioSection({
             />
             <div
               ref={hostRef}
-              className={`h-full w-full cursor-grab active:cursor-grabbing transition-opacity duration-500 ${
+              className={`h-full w-full cursor-grab active:cursor-grabbing transition-opacity duration-300 ${
                 ready ? "opacity-100" : "opacity-0"
               }`}
             />
 
-            {/* Orbit Prompt Badge */}
-            <div className="pointer-events-none absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-line bg-ground/80 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft backdrop-blur-sm">
-              <Rotate3d className="h-3.5 w-3.5 text-accent" />
-              <span>Drag to orbit · Scroll to zoom</span>
-            </div>
+            {/* Top Overlay Controls (Flex row prevents 360px badge/toggle overlap) */}
+            <div className="pointer-events-none absolute inset-x-3 top-3 sm:inset-x-5 sm:top-5 flex items-center justify-between gap-2">
+              <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-line bg-ground/88 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-soft backdrop-blur-sm">
+                <Rotate3d className="h-3.5 w-3.5 shrink-0 text-accent" />
+                <span className="truncate">
+                  {isTouchDevice
+                    ? touchOrbitActive
+                      ? "Drag to orbit"
+                      : "Swipe scrolls"
+                    : "Drag to orbit · Scroll to zoom"}
+                </span>
+              </div>
 
-            {/* Camera Waypoint Bar */}
-            <div className="absolute bottom-4 inset-x-4 flex flex-wrap items-center justify-center gap-1.5">
+              {/* Touch-Screen Orbit Toggle (Prevents Accidental Page Scroll Hijacking) */}
+              {isTouchDevice && (
+                <button
+                  type="button"
+                  aria-pressed={touchOrbitActive}
+                  onClick={() => setTouchOrbitActive((v) => !v)}
+                  className={`pointer-events-auto inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] backdrop-blur-sm transition-colors cursor-pointer ${
+                    touchOrbitActive
+                      ? "bg-accent text-white"
+                      : "border border-line-strong bg-ground/92 text-ink"
+                  }`}
+                >
+                  <Rotate3d className="h-3.5 w-3.5" />
+                  <span>{touchOrbitActive ? "Scroll Page" : "Orbit 3D"}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Dedicated Docked Camera Waypoint Bar (Never overlaps 3D model on mobile) */}
+          <div className="border-t border-line bg-ground/45 px-3 py-3 sm:px-5">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:justify-center sm:overflow-visible">
               {CAMERA_TABS.map((tab) => {
                 const active = camPreset === tab.id;
                 return (
@@ -122,10 +174,10 @@ export function FinishStudioSection({
                     key={tab.id}
                     type="button"
                     onClick={() => handlePreset(tab.id)}
-                    className={`rounded-full px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] transition-all cursor-pointer backdrop-blur-md ${
+                    className={`shrink-0 min-h-[38px] rounded-full px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                       active
                         ? "bg-ink text-ground-elevated"
-                        : "border border-line bg-ground/82 text-ink-soft hover:bg-ground hover:text-ink"
+                        : "border border-line bg-ground-elevated text-ink-soft hover:bg-ground hover:text-ink"
                     }`}
                   >
                     {tab.label}
@@ -152,11 +204,11 @@ export function FinishStudioSection({
                     <div className="flex items-center justify-between gap-3">
                       <span className="eyebrow text-ink-muted">{item.editionNote}</span>
                       {selected ? (
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white shrink-0">
                           <Check className="h-3 w-3" />
                         </span>
                       ) : (
-                        <span className="h-5 w-5 rounded-full border border-line-strong group-hover:border-ink" />
+                        <span className="h-5 w-5 rounded-full border border-line-strong group-hover:border-ink shrink-0" />
                       )}
                     </div>
 
@@ -188,14 +240,14 @@ export function FinishStudioSection({
           </div>
         </div>
 
-        <div className="mt-8 flex items-center justify-between border-t border-line pt-6 text-sm text-ink-soft">
+        <div className="mt-8 flex flex-col items-start gap-3 border-t border-line pt-6 text-sm text-ink-soft sm:flex-row sm:items-center sm:justify-between">
           <span>
             Active configuration: <strong className="font-medium text-ink">{finish.name}</strong> ({finish.caseLabel} · {finish.keycapLabel})
           </span>
           <button
             type="button"
             onClick={onOpenReserve}
-            className="font-mono text-xs uppercase tracking-[0.14em] text-accent-deep hover:underline cursor-pointer"
+            className="inline-flex min-h-[40px] shrink-0 items-center font-mono text-xs uppercase tracking-[0.14em] text-accent-deep hover:underline cursor-pointer"
           >
             Reserve this finish →
           </button>
