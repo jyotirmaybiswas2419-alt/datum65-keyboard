@@ -96,7 +96,7 @@ export class KeyboardStageController {
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = 1.04;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.domElement.style.display = "block";
     this.renderer.domElement.style.width = "100%";
     this.renderer.domElement.style.height = "100%";
@@ -190,7 +190,6 @@ export class KeyboardStageController {
   private loadModel() {
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath("/draco/");
-    dracoLoader.setDecoderConfig({ type: "wasm" });
 
     const loader = new GLTFLoader();
     loader.setDRACOLoader(dracoLoader);
