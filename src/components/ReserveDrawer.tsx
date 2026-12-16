@@ -51,8 +51,6 @@ export function ReserveDrawer({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
-
   const totalUsd =
     buildType === "assembled" ? finish.basePriceUsd + 20 : finish.basePriceUsd - 45;
 
@@ -68,14 +66,20 @@ export function ReserveDrawer({
     <div
       role="dialog"
       aria-modal="true"
+      aria-hidden={!open}
+      inert={!open}
       aria-label="Configure and reserve DATUM 65"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex justify-end bg-graphite/60 backdrop-blur-sm"
+      className={`fixed inset-0 z-50 flex justify-end bg-graphite/60 backdrop-blur-sm transition-opacity duration-300 ease-out ${
+        open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+      }`}
     >
       <div
         data-lenis-prevent
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto overscroll-contain bg-ground-elevated p-5 sm:p-7 text-ink shadow-2xl border-l border-line-strong"
+        className={`flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto overscroll-contain bg-ground-elevated p-5 sm:p-7 text-ink shadow-2xl border-l border-line-strong transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          open ? "translate-x-0" : "translate-x-full"
+        }`}
       >
         <div>
           <div className="flex items-center justify-between border-b border-line pb-3.5">
@@ -187,7 +191,7 @@ export function ReserveDrawer({
               {/* Colorway Selector */}
               <div>
                 <label className="eyebrow text-ink-muted block mb-2.5">02 · Colorway</label>
-                <div className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {FINISHES.map((f) => {
                     const active = f.id === finish.id;
                     return (
@@ -195,25 +199,24 @@ export function ReserveDrawer({
                         key={f.id}
                         type="button"
                         onClick={() => onSelectFinish(f.id)}
-                        className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left cursor-pointer ${
+                        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
                           active
                             ? "border-ink bg-ground"
                             : "border-line hover:border-line-strong"
                         }`}
                       >
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
                           <span
-                            className="h-5 w-5 rounded-full border border-black/20 shrink-0"
+                            className="h-4 w-4 rounded-full border border-black/20 shrink-0"
                             style={{ backgroundColor: f.swatchCase }}
                           />
-                          <div>
-                            <span className="text-sm font-medium block">{f.name}</span>
-                            <span className="text-[11px] text-ink-soft">{f.weightLabel}</span>
+                          <div className="min-w-0">
+                            <span className="text-xs font-medium block truncate">{f.name}</span>
+                            <span className="text-[10px] text-ink-soft block truncate">
+                              ${f.basePriceUsd}
+                            </span>
                           </div>
                         </div>
-                        <span className="font-mono text-xs tabular-nums shrink-0">
-                          {active ? "Selected" : `$${f.basePriceUsd}`}
-                        </span>
                       </button>
                     );
                   })}

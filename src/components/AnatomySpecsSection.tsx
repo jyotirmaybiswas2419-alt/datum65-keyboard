@@ -52,23 +52,26 @@ export function AnatomySpecsSection() {
         <div className="mt-10 sm:mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
           {/* Left Visual Architecture Plate */}
           <div className="lg:col-span-7 overflow-hidden rounded-2xl border border-line bg-ground-elevated">
-            <div className="aspect-[16/10] w-full overflow-hidden">
+            <div className="relative aspect-[16/10] w-full overflow-hidden">
               <Image
-                key={diagramView}
-                src={
-                  diagramView === "exploded"
-                    ? "/renders/08_exploded_view.webp"
-                    : "/renders/02_top_view.webp"
-                }
-                alt={
-                  diagramView === "exploded"
-                    ? "DATUM 65 eight-layer isometric disassembly"
-                    : "DATUM 65 ANSI 68-key orthographic top view"
-                }
+                src="/renders/08_exploded_view.webp"
+                alt="DATUM 65 eight-layer isometric disassembly"
                 width={2400}
                 height={1350}
                 loading="eager"
-                className="h-full w-full object-cover object-center"
+                className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-400 ease-out ${
+                  diagramView === "exploded" ? "opacity-100" : "opacity-0 pointer-events-none"
+                }`}
+              />
+              <Image
+                src="/renders/02_top_view.webp"
+                alt="DATUM 65 ANSI 68-key orthographic top view"
+                width={2400}
+                height={1350}
+                loading="eager"
+                className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-400 ease-out ${
+                  diagramView === "top" ? "opacity-100" : "opacity-0 pointer-events-none"
+                }`}
               />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-5 sm:px-6 py-4">
@@ -103,12 +106,12 @@ export function AnatomySpecsSection() {
                   type="button"
                   aria-expanded={active}
                   onClick={() => setSelectedLayerId(layer.id)}
-                  className={`flex w-full items-start gap-3.5 sm:gap-4 py-4 px-3 text-left transition-colors cursor-pointer ${
+                  className={`flex w-full items-start gap-3.5 sm:gap-4 py-4 px-3 text-left transition-colors duration-250 cursor-pointer ${
                     active ? "bg-ground-elevated" : "hover:bg-ground-elevated/50"
                   }`}
                 >
                   <span
-                    className={`mt-0.5 font-mono text-xs tabular-nums shrink-0 ${
+                    className={`mt-0.5 font-mono text-xs tabular-nums shrink-0 transition-colors duration-250 ${
                       active ? "text-accent font-semibold" : "text-ink-muted"
                     }`}
                   >
@@ -123,14 +126,20 @@ export function AnatomySpecsSection() {
                         {layer.thicknessMm}
                       </span>
                     </div>
-                    {active && (
-                      <div className="mt-2 space-y-1.5">
-                        <p className="text-xs leading-relaxed text-ink-soft">{layer.sentence}</p>
-                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent-deep">
-                          {layer.material}
-                        </p>
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        active ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="pt-2 space-y-1.5">
+                          <p className="text-xs leading-relaxed text-ink-soft">{layer.sentence}</p>
+                          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent-deep">
+                            {layer.material}
+                          </p>
+                        </div>
                       </div>
-                    )}
+                    </div>
                   </div>
                 </button>
               );

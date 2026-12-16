@@ -17,7 +17,7 @@ import { ReserveDrawer } from "./ReserveDrawer";
 import { Footer } from "./Footer";
 
 export function DatumExperience() {
-  const [finishId, setFinishId] = useState<FinishSpec["id"]>("graphite");
+  const [finishId, setFinishId] = useState<FinishSpec["id"]>("celadon");
   const [soundId, setSoundId] = useState<SoundProfile["id"]>("linear");
   const [reserveOpen, setReserveOpen] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -33,8 +33,11 @@ export function DatumExperience() {
     gsap.registerPlugin(ScrollTrigger);
 
     const lenis = new Lenis({
-      duration: 1.0,
+      lerp: 0.068,
       smoothWheel: true,
+      wheelMultiplier: 0.85,
+      touchMultiplier: 1.3,
+      respectReducedMotion: false,
     });
     lenisRef.current = lenis;
 
@@ -77,9 +80,10 @@ export function DatumExperience() {
   }, [anyModalOpen]);
 
   const handleJumpTo = useCallback((id: string) => {
+    const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
     if (id === "overview") {
       if (lenisRef.current) {
-        lenisRef.current.scrollTo(0);
+        lenisRef.current.scrollTo(0, { duration: 1.25, easing: easeOutQuart });
       } else {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -89,15 +93,16 @@ export function DatumExperience() {
     if (!el) return;
     if (lenisRef.current) {
       // Target elements already declare scroll-mt-14 (56px fixed header clearance)
-      lenisRef.current.scrollTo(el, { offset: 0 });
+      lenisRef.current.scrollTo(el, { offset: 0, duration: 1.25, easing: easeOutQuart });
     } else {
       el.scrollIntoView({ behavior: "smooth" });
     }
   }, []);
 
   const handleScrollToY = useCallback((y: number) => {
+    const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(y);
+      lenisRef.current.scrollTo(y, { duration: 1.15, easing: easeOutQuart });
     } else {
       window.scrollTo({ top: y, behavior: "smooth" });
     }
@@ -114,6 +119,7 @@ export function DatumExperience() {
       <main>
         <HeroExplodedTour
           finish={activeFinish}
+          onSelectFinish={setFinishId}
           onJumpTo={handleJumpTo}
           onScrollToY={handleScrollToY}
           onOpenReserve={() => setReserveOpen(true)}

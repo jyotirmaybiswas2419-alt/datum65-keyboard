@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Layers } from "lucide-react";
@@ -10,6 +9,7 @@ import { KeyboardStageController, type LayerAnchorPoint } from "@/lib/keyboard-s
 
 interface HeroExplodedTourProps {
   finish: FinishSpec;
+  onSelectFinish: (id: FinishSpec["id"]) => void;
   onJumpTo: (id: string) => void;
   onScrollToY: (y: number) => void;
   onOpenReserve: () => void;
@@ -17,6 +17,7 @@ interface HeroExplodedTourProps {
 
 export function HeroExplodedTour({
   finish,
+  onSelectFinish,
   onJumpTo,
   onScrollToY,
   onOpenReserve,
@@ -25,6 +26,7 @@ export function HeroExplodedTour({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<KeyboardStageController | null>(null);
+  const initialFinishRef = useRef(finish);
   const lastProgressRef = useRef(0);
 
   const latestAnchorsRef = useRef<LayerAnchorPoint[]>([]);
@@ -36,6 +38,7 @@ export function HeroExplodedTour({
   const dotElRefs = useRef<(SVGCircleElement | null)[]>([]);
 
   const [webglReady, setWebglReady] = useState(false);
+  const [heroEntered, setHeroEntered] = useState(false);
   const [progress, setProgress] = useState(0);
 
   // Determine which exploded layer step (0..7) is active at current scroll progress
@@ -171,6 +174,12 @@ export function HeroExplodedTour({
     }
   }, []);
 
+  // Smooth entrance trigger for hero typography on initial page mount
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setHeroEntered(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
   // Initialize Three.js Hero + Scroll Disassembly controller once
   useEffect(() => {
     const host = canvasHostRef.current;
@@ -182,6 +191,7 @@ export function HeroExplodedTour({
     const ctrl = new KeyboardStageController({
       container: host,
       mode: "tour",
+      initialFinish: initialFinishRef.current,
       onLoaded: () => {
         stateRef.current.webglReady = true;
         setWebglReady(true);
@@ -305,33 +315,18 @@ export function HeroExplodedTour({
           }}
         />
 
-        {/* Instant First-Paint Poster behind WebGL (hides cleanly once GLB decodes to prevent double-exposure) */}
-        <div
-          className={`pointer-events-none absolute inset-0 ${
-            webglReady ? "opacity-0 invisible" : "opacity-100 visible"
-          }`}
-        >
-          <Image
-            src="/renders/01_hero_assembled.webp"
-            alt="DATUM 65 milled aluminum keyboard studio hero"
-            fill
-            priority
-            className="object-cover object-center"
-          />
-        </div>
-
-        {/* Interactive Three.js WebGL Stage */}
+        {/* Interactive Three.js WebGL Stage with smooth opening fade & scale settle */}
         <div
           ref={canvasHostRef}
-          className={`absolute inset-0 transition-opacity duration-200 ${
-            webglReady ? "opacity-100" : "opacity-0"
+          className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            webglReady ? "opacity-100 scale-100" : "opacity-0 scale-[0.982]"
           }`}
         />
 
         {/* Live 3D-Projected SVG Leader Lines & Anchor Dots */}
         <svg
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 z-10 h-full w-full transition-opacity duration-300 ${
+          className={`pointer-events-none absolute inset-0 z-10 h-full w-full transition-opacity duration-400 ${
             showDisassembly ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -364,11 +359,15 @@ export function HeroExplodedTour({
           ))}
         </svg>
 
-        {/* Top-left Hero Arrival Copy (fades cleanly once disassembly begins) */}
+        {/* Top-left Hero Arrival Copy (smooth opening reveal + fades cleanly once disassembly begins) */}
         <div
           aria-hidden={!inHeroMode}
-          className={`pointer-events-none absolute inset-x-0 top-0 z-20 mx-auto max-w-[1440px] px-5 pt-16 sm:px-8 sm:pt-24 lg:px-12 transition-all duration-300 ${
-            inHeroMode ? "opacity-100 visible translate-y-0" : "opacity-0 invisible -translate-y-4"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-20 mx-auto max-w-[1440px] px-5 pt-16 sm:px-8 sm:pt-24 lg:px-12 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            inHeroMode && heroEntered
+              ? "opacity-100 translate-y-0"
+              : inHeroMode
+              ? "opacity-0 translate-y-3"
+              : "opacity-0 -translate-y-4"
           }`}
         >
           <div className="max-w-lg">
@@ -404,8 +403,12 @@ export function HeroExplodedTour({
                 type="button"
                 tabIndex={inHeroMode ? 0 : -1}
                 onClick={() => onJumpTo("finishes")}
-                className="inline-flex min-h-[42px] sm:min-h-[38px] items-center gap-1.5 rounded-full border border-line-strong bg-ground-elevated/70 px-3.5 sm:px-4 py-2 text-xs font-medium text-ink backdrop-blur-sm transition-colors hover:bg-ground-elevated cursor-pointer"
+                className="inline-flex min-h-[42px] sm:min-h-[38px] items-center gap-2 rounded-full border border-line-strong bg-ground-elevated/70 px-3.5 sm:px-4 py-2 text-xs font-medium text-ink backdrop-blur-sm transition-colors hover:bg-ground-elevated cursor-pointer"
               >
+                <span
+                  className="h-2.5 w-2.5 rounded-full border border-black/15 shrink-0"
+                  style={{ backgroundColor: finish.swatchCase }}
+                />
                 <span>{finish.name}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-ink-soft" />
               </button>
@@ -417,6 +420,42 @@ export function HeroExplodedTour({
               >
                 <span>From ${FINISHES[0].basePriceUsd - 45}</span>
               </button>
+            </div>
+
+            {/* Inline Quick Colorway Switcher right on Hero */}
+            <div
+              className={`mt-3.5 flex items-center gap-2 ${
+                inHeroMode ? "pointer-events-auto" : "pointer-events-none"
+              }`}
+            >
+              <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-muted mr-1">
+                Finish
+              </span>
+              {FINISHES.map((item) => {
+                const active = item.id === finish.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    tabIndex={inHeroMode ? 0 : -1}
+                    title={item.name}
+                    aria-label={`Select ${item.name} finish`}
+                    aria-pressed={active}
+                    onClick={() => onSelectFinish(item.id)}
+                    className={`group relative h-6 w-6 rounded-full border transition-all duration-200 cursor-pointer flex items-center justify-center ${
+                      active
+                        ? "border-ink scale-110 shadow-[0_0_0_2px_rgba(22,23,26,0.12)]"
+                        : "border-black/20 opacity-80 hover:opacity-100 hover:scale-105"
+                    }`}
+                    style={{ backgroundColor: item.swatchCase }}
+                  >
+                    <span
+                      className="h-2 w-2 rounded-full border border-black/15"
+                      style={{ backgroundColor: item.swatchAlpha }}
+                    />
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -567,16 +606,22 @@ export function HeroExplodedTour({
                       {layer.shortSpec}
                     </p>
 
-                    {isActive && (
-                      <div className="mt-1.5 space-y-1">
-                        <p className="text-[12.5px] leading-relaxed text-ink-soft">
-                          {layer.sentence}
-                        </p>
-                        <p className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-accent-deep">
-                          {layer.specBadge}
-                        </p>
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="mt-1.5 space-y-1">
+                          <p className="text-[12.5px] leading-relaxed text-ink-soft">
+                            {layer.sentence}
+                          </p>
+                          <p className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-accent-deep">
+                            {layer.specBadge}
+                          </p>
+                        </div>
                       </div>
-                    )}
+                    </div>
                   </div>
                 </button>
               );

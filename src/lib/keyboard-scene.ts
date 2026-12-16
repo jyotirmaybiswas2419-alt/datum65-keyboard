@@ -17,6 +17,7 @@ export interface LayerAnchorPoint {
 interface ControllerOptions {
   container: HTMLElement;
   mode: "tour" | "studio";
+  initialFinish?: FinishSpec;
   onLoaded?: () => void;
   onError?: (err: unknown) => void;
   onLayerAnchorsUpdate?: (anchors: LayerAnchorPoint[]) => void;
@@ -37,6 +38,7 @@ const CAMERA_PRESETS: Record<
 export class KeyboardStageController {
   private container: HTMLElement;
   private mode: "tour" | "studio";
+  private initialFinish?: FinishSpec;
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
@@ -49,6 +51,7 @@ export class KeyboardStageController {
   private clipDuration = 10.633333;
 
   private modelRoot: THREE.Object3D | null = null;
+  private modelLoaded = false;
   private layerRoots = new Map<string, THREE.Object3D>();
   private layerRootNames = new Set(EXPLODED_LAYERS.map((l) => l.rootName));
   private caseMaterials: THREE.MeshStandardMaterial[] = [];
@@ -62,6 +65,7 @@ export class KeyboardStageController {
   private shadowPlane: THREE.Mesh | null = null;
   private targetProgress = 0;
   private currentProgress = 0;
+  private introBlend = 0;
   private pointerX = 0;
   private pointerY = 0;
   private smoothPtrX = 0;
@@ -103,6 +107,7 @@ export class KeyboardStageController {
   constructor(opts: ControllerOptions) {
     this.container = opts.container;
     this.mode = opts.mode;
+    this.initialFinish = opts.initialFinish;
     this.onLoaded = opts.onLoaded;
     this.onError = opts.onError;
     this.onLayerAnchorsUpdate = opts.onLayerAnchorsUpdate;
@@ -153,9 +158,9 @@ export class KeyboardStageController {
       this.controls.enableDamping = true;
       this.controls.dampingFactor = 0.06;
       this.controls.enablePan = false;
-      this.controls.enableZoom = true;
-      this.controls.minDistance = 0.14;
-      this.controls.maxDistance = 2.4;
+      this.controls.enableZoom = false;
+      this.controls.minDistance = 0.22;
+      this.controls.maxDistance = 1.6;
       const framed = this.computeStudioPresetPose("hero");
       this.camera.position.copy(framed.pos);
       this.camera.fov = framed.fov;
@@ -269,7 +274,7 @@ export class KeyboardStageController {
                 if (std.map) {
                   std.map.colorSpace = THREE.SRGBColorSpace;
                   std.map.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-                  this.atlasCache.set("graphite", std.map);
+                  this.atlasCache.set("_glb_default", std.map);
                 }
                 this.keycapMaterials.push(std);
               } else if (m.name === "Mat_PCB_FR4" && std.map) {
@@ -299,9 +304,22 @@ export class KeyboardStageController {
         }
 
         dracoLoader.dispose();
-        requestAnimationFrame(() => {
-          if (!this.disposed) this.onLoaded?.();
-        });
+
+        const finalizeLoad = async () => {
+          if (this.initialFinish && !this.disposed) {
+            try {
+              await this.applyFinish(this.initialFinish);
+            } catch {
+              // Keep embedded material fallback if atlas fetch fails
+            }
+          }
+          if (this.disposed) return;
+          this.modelLoaded = true;
+          requestAnimationFrame(() => {
+            if (!this.disposed) this.onLoaded?.();
+          });
+        };
+        void finalizeLoad();
       },
       undefined,
       (err) => {
@@ -381,6 +399,19 @@ export class KeyboardStageController {
       this.shadowPlane.visible = presetId !== "bottom";
     }
     this.setExplodeProgress(presetId === "exploded" ? 1 : 0);
+  }
+
+  public zoomStudio(scale: number) {
+    if (!this.controls || this.mode !== "studio") return;
+    const basePos = this.camTween.active ? this.camTween.goalPos : this.camera.position;
+    const target = this.camTween.active ? this.camTween.goalTarget : this.controls.target;
+    const offset = basePos.clone().sub(target);
+    const nextDist = THREE.MathUtils.clamp(offset.length() * scale, 0.24, 1.45);
+    offset.normalize().multiplyScalar(nextDist);
+    this.camTween.goalPos.copy(target).add(offset);
+    this.camTween.goalTarget.copy(target);
+    this.camTween.goalFov = this.camera.fov;
+    this.camTween.active = true;
   }
 
   public async applyFinish(finish: FinishSpec) {
@@ -509,6 +540,15 @@ export class KeyboardStageController {
       }
     }
 
+    // Subtle opening arrival drift from slightly elevated wider framing into resting hero pose
+    const introRemaining = Math.max(0, 1 - this.introBlend);
+    if (introRemaining > 0.001) {
+      const ease = introRemaining * introRemaining;
+      pos.x -= ease * 0.045;
+      pos.y += ease * 0.032;
+      pos.z += ease * 0.065;
+    }
+
     pos.x += this.smoothPtrX * 0.032;
     pos.y += this.smoothPtrY * 0.018;
 
@@ -561,9 +601,13 @@ export class KeyboardStageController {
     this.lastFrameTs = ts;
     const step = (baseAlpha: number) => 1 - Math.pow(1 - baseAlpha, dtMs / 16.6667);
 
-    this.currentProgress += (this.targetProgress - this.currentProgress) * step(0.14);
-    this.smoothPtrX += (this.pointerX - this.smoothPtrX) * step(0.08);
-    this.smoothPtrY += (this.pointerY - this.smoothPtrY) * step(0.08);
+    this.currentProgress += (this.targetProgress - this.currentProgress) * step(0.095);
+    if (this.modelLoaded && this.introBlend < 0.999) {
+      this.introBlend += (1 - this.introBlend) * step(0.065);
+      if (this.introBlend > 0.998) this.introBlend = 1;
+    }
+    this.smoothPtrX += (this.pointerX - this.smoothPtrX) * step(0.075);
+    this.smoothPtrY += (this.pointerY - this.smoothPtrY) * step(0.075);
 
     if (this.mixer && this.action) {
       // Three.js requires setting action.time + mixer.update(0) when action.paused is true

@@ -369,10 +369,10 @@ export function AcousticSoundLab({ finish, soundId, onSelectSound }: AcousticSou
                         const isDown = pressedIds.has(k.id);
 
                         let bg = finish.swatchMod;
-                        let fg = finish.id === "obsidian" ? "#dcd6ca" : "#18191c";
+                        let fg = finish.legendModColor;
                         if (k.group === "alpha") {
                           bg = finish.swatchAlpha;
-                          fg = finish.id === "obsidian" ? "#e5dfd3" : "#18191c";
+                          fg = finish.legendAlphaColor;
                         } else if (k.group === "accent") {
                           bg = finish.swatchAccent;
                           fg = "#f4efe6";
