@@ -60,8 +60,7 @@ export function HeroExplodedTour({
   const syncLeaderLines = useCallback(() => {
     const stageEl = stageRef.current;
     const anchors = latestAnchorsRef.current;
-    const { progress: curProgress, activeIdx, showDisassembly: show, webglReady: ready } =
-      stateRef.current;
+    const { activeIdx, showDisassembly: show, webglReady: ready } = stateRef.current;
 
     if (!stageEl || !show || !ready || anchors.length === 0) {
       for (let i = 0; i < EXPLODED_LAYERS.length; i++) {
@@ -92,15 +91,11 @@ export function HeroExplodedTour({
         continue;
       }
 
-      const layer = EXPLODED_LAYERS[i];
       const isActive = i === activeIdx;
 
       if (isDesktopSide && desktopBadgeRects) {
         const badgeRect = desktopBadgeRects[i];
-        const isRevealed =
-          isActive ||
-          curProgress >= layer.scrollRange[0] - 0.02 ||
-          i === EXPLODED_LAYERS.length - 1;
+        const isRevealed = i <= activeIdx;
 
         if (!badgeRect || !isRevealed) {
           g.setAttribute("opacity", "0");
@@ -523,21 +518,21 @@ export function HeroExplodedTour({
           <div className="flex flex-col gap-2 xl:gap-2.5">
             {EXPLODED_LAYERS.map((layer, idx) => {
               const isActive = idx === displayLayerIdx;
-              const isRevealed =
-                isActive ||
-                progress >= layer.scrollRange[0] - 0.02 ||
-                idx === EXPLODED_LAYERS.length - 1;
+              const isRevealed = idx <= displayLayerIdx;
 
               return (
                 <button
                   key={layer.id}
                   type="button"
-                  tabIndex={showDisassembly ? 0 : -1}
+                  aria-hidden={!isRevealed}
+                  tabIndex={showDisassembly && isRevealed ? 0 : -1}
                   aria-current={isActive ? "step" : undefined}
                   onClick={() => scrollToProgress(layer.focusProgress)}
-                  className={`group flex items-start gap-3.5 py-1 text-left transition-opacity duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg ${
-                    showDisassembly ? "pointer-events-auto" : "pointer-events-none"
-                  } ${isRevealed ? "opacity-100" : "opacity-55 hover:opacity-90"}`}
+                  className={`group flex items-start gap-3.5 py-1 text-left transition-[opacity,transform] duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg ${
+                    showDisassembly && isRevealed
+                      ? "pointer-events-auto cursor-pointer opacity-100 translate-y-0"
+                      : "pointer-events-none opacity-0 translate-y-2"
+                  }`}
                 >
                   <span
                     ref={(el) => {
@@ -546,9 +541,7 @@ export function HeroExplodedTour({
                     className={`mt-0.5 inline-flex h-7 w-7 xl:h-8 xl:w-8 shrink-0 items-center justify-center rounded-full border font-mono text-[10.5px] xl:text-[11px] tabular-nums transition-all duration-200 ${
                       isActive
                         ? "border-accent bg-accent text-ground-elevated shadow-[0_0_0_4px_rgba(200,75,34,0.16)]"
-                        : isRevealed
-                        ? "border-ink/40 bg-ground text-ink group-hover:border-ink"
-                        : "border-line-strong bg-ground text-ink-muted group-hover:border-ink/50 group-hover:text-ink"
+                        : "border-ink/40 bg-ground text-ink group-hover:border-ink"
                     }`}
                   >
                     {layer.indexLabel}
