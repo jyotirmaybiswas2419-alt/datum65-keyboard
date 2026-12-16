@@ -5,10 +5,13 @@ export interface LayerSpec {
   title: string;
   headline: string;
   sentence: string;
+  shortSpec: string;
   specBadge: string;
   thicknessMm: string;
   zDeckMm: string;
   material: string;
+  /** Local 3D anchor coordinates inside the layer's glTF root node (meters) */
+  anchorLocal: [number, number, number];
   /** Scroll range [start, end] inside the 0..1 exploded tour */
   scrollRange: [number, number];
   /** Center progress inside Exploded_Assembly animation */
@@ -79,10 +82,12 @@ export const EXPLODED_LAYERS: LayerSpec[] = [
     headline: "Molded to age well.",
     sentence:
       "68 sculpted Cherry-profile caps with 1.45 mm walls and fused double-shot legends that never wear slick.",
+    shortSpec: "1.45 mm walls · legends that never wear",
     specBadge: "PBT · R1–R5 Cherry · Convex 6.25u Space",
     thicknessMm: "7.4–11.5 mm",
     zDeckMm: "+9.6 mm skirt",
     material: "Matte Textured Double-Shot PBT",
+    anchorLocal: [0.145, 0.017, -0.01],
     scrollRange: [0.07, 0.2],
     focusProgress: 0.14,
     side: "left",
@@ -95,10 +100,12 @@ export const EXPLODED_LAYERS: LayerSpec[] = [
     headline: "Smoothness you can see through.",
     sentence:
       "Factory-lubed terracotta POM stems gliding inside smoky polycarbonate housings over gold helical springs.",
+    shortSpec: "Factory-lubed 45 g · smoky PC & gold coil",
     specBadge: "68× 5-Pin Linear · 45 g · Gold Spring",
     thicknessMm: "18.5 mm total",
     zDeckMm: "+6.6 mm flange",
     material: "Smoky PC Top / PA66 Nylon / POM Stem",
+    anchorLocal: [0.145, 0.0115, 0.006],
     scrollRange: [0.2, 0.33],
     focusProgress: 0.27,
     side: "right",
@@ -111,10 +118,12 @@ export const EXPLODED_LAYERS: LayerSpec[] = [
     headline: "One block of 6063 aluminum.",
     sentence:
       "Machined from solid billet with a single 0.25u peninsular island framing the arrow and navigation keys.",
+    shortSpec: "6063-T6 billet · bead-blasted anodized",
     specBadge: "6063-T6 Billet · Bead-Blasted Anodized",
     thicknessMm: "7.35 mm bezel",
     zDeckMm: "+5.85 to +13.20 mm",
     material: "Bead-Blasted Graphite Anodized 6063 Aluminum",
+    anchorLocal: [0.16, 0.011, 0.01],
     scrollRange: [0.33, 0.45],
     focusProgress: 0.39,
     side: "left",
@@ -127,10 +136,12 @@ export const EXPLODED_LAYERS: LayerSpec[] = [
     headline: "It yields, just slightly.",
     sentence:
       "A 1.5 mm bead-blasted polycarbonate plate with fourteen integral ears softens bottom-out without flex wobble.",
+    shortSpec: "1.5 mm frosted PC · 14 gasket ears",
     specBadge: "1.50 mm Frosted PC · 14 Gasket Tabs",
     thicknessMm: "1.50 mm",
     zDeckMm: "+5.10 to +6.60 mm",
     material: "Translucent Bead-Blasted Polycarbonate",
+    anchorLocal: [0.154, 0.006, 0.012],
     scrollRange: [0.45, 0.57],
     focusProgress: 0.51,
     side: "right",
@@ -143,10 +154,12 @@ export const EXPLODED_LAYERS: LayerSpec[] = [
     headline: "Muted ping, isolated mass.",
     sentence:
       "Fourteen silicone C-channel compression gaskets isolate the plate from metal while dual Poron and IXPE layers filter cavity resonance.",
+    shortSpec: "3.0 mm Poron · IXPE pad · 14× silicone",
     specBadge: "3.0 mm Poron · 0.5 mm IXPE · 14× Silicone",
     thicknessMm: "3.50 mm stack",
     zDeckMm: "+1.60 to +5.10 mm",
     material: "Open-Cell Poron + IXPE + Molded Silicone",
+    anchorLocal: [0.1535, 0.0038, 0.022],
     scrollRange: [0.57, 0.69],
     focusProgress: 0.63,
     side: "left",
@@ -159,10 +172,12 @@ export const EXPLODED_LAYERS: LayerSpec[] = [
     headline: "Gold pads, field-serviceable core.",
     sentence:
       "A 1.6 mm ENIG matte black board with south-facing LEDs, STM32 controller, mid-mount USB-C, and screw-in stabilizers.",
+    shortSpec: "1.6 mm ENIG FR4 · QMK / VIA · hot-swap",
     specBadge: "1.60 mm ENIG FR4 · QMK / VIA · Hot-Swap",
     thicknessMm: "1.60 mm",
     zDeckMm: "0.00 to +1.60 mm",
     material: "Matte Black FR4 Solder Mask & ENIG Copper",
+    anchorLocal: [0.153, 0.0012, 0.028],
     scrollRange: [0.69, 0.81],
     focusProgress: 0.75,
     side: "right",
@@ -175,10 +190,12 @@ export const EXPLODED_LAYERS: LayerSpec[] = [
     headline: "Dead air removed.",
     sentence:
       "Die-cut 2.5 mm open-cell Poron sits beneath hot-swap sockets so the lower billet responds with a clean, low fundamental.",
+    shortSpec: "2.5 mm open-cell Poron · socket relief",
     specBadge: "2.50 mm Poron · Socket Relief Cutouts",
     thicknessMm: "2.50 mm",
     zDeckMm: "-4.35 to -1.85 mm",
     material: "High-Density Open-Cell Poron Foam",
+    anchorLocal: [0.153, -0.0025, 0.032],
     scrollRange: [0.81, 0.91],
     focusProgress: 0.86,
     side: "left",
@@ -191,12 +208,14 @@ export const EXPLODED_LAYERS: LayerSpec[] = [
     headline: "1.72 kg of anchored intent.",
     sentence:
       "A 6.5° integrated typing wedge anchored by a flush-milled C360 brass weight, stepped rear USB-C pocket, and four corner pads.",
+    shortSpec: "1.72 kg · 6.5° wedge · C360 brass bar",
     specBadge: "6.5° Wedge · Flush C360 Brass · 8 Fasteners",
     thicknessMm: "24.9 mm rear",
     zDeckMm: "World Z 0.0..24.9 mm",
     material: "6063 Aluminum & Satin Brushed C360 Brass",
+    anchorLocal: [0.159, 0.0045, 0.048],
     scrollRange: [0.91, 1.0],
-    focusProgress: 1.0,
+    focusProgress: 0.96,
     side: "right",
   },
 ];

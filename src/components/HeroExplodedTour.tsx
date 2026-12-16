@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Layers } from "lucide-react";
 import { EXPLODED_LAYERS, FINISHES, type FinishSpec } from "@/lib/keyboard-data";
-import { KeyboardStageController } from "@/lib/keyboard-scene";
+import { KeyboardStageController, type LayerAnchorPoint } from "@/lib/keyboard-scene";
 
 interface HeroExplodedTourProps {
   finish: FinishSpec;
@@ -22,12 +22,159 @@ export function HeroExplodedTour({
   onOpenReserve,
 }: HeroExplodedTourProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<KeyboardStageController | null>(null);
   const lastProgressRef = useRef(0);
 
+  const latestAnchorsRef = useRef<LayerAnchorPoint[]>([]);
+  const desktopBadgeRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const mobileBadgeRef = useRef<HTMLSpanElement | null>(null);
+  const lineGroupRefs = useRef<(SVGGElement | null)[]>([]);
+  const lineElRefs = useRef<(SVGLineElement | null)[]>([]);
+  const haloElRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const dotElRefs = useRef<(SVGCircleElement | null)[]>([]);
+
   const [webglReady, setWebglReady] = useState(false);
   const [progress, setProgress] = useState(0);
+
+  // Determine which exploded layer step (0..7) is active at current scroll progress
+  const activeLayerIdx = EXPLODED_LAYERS.findIndex(
+    (l) => progress >= l.scrollRange[0] && progress <= l.scrollRange[1]
+  );
+  const displayLayerIdx =
+    activeLayerIdx >= 0 ? activeLayerIdx : progress > 0.5 ? EXPLODED_LAYERS.length - 1 : 0;
+  const displayLayer = EXPLODED_LAYERS[displayLayerIdx];
+
+  // Aligned seamlessly with EXPLODED_LAYERS[0].scrollRange[0] = 0.07 to eliminate any blank dead zone
+  const inHeroMode = progress < 0.07;
+  const showDisassembly = !inHeroMode;
+
+  const stateRef = useRef({
+    progress: 0,
+    activeIdx: 0,
+    showDisassembly: false,
+    webglReady: false,
+  });
+
+  const syncLeaderLines = useCallback(() => {
+    const stageEl = stageRef.current;
+    const anchors = latestAnchorsRef.current;
+    const { progress: curProgress, activeIdx, showDisassembly: show, webglReady: ready } =
+      stateRef.current;
+
+    if (!stageEl || !show || !ready || anchors.length === 0) {
+      for (let i = 0; i < EXPLODED_LAYERS.length; i++) {
+        lineGroupRefs.current[i]?.setAttribute("opacity", "0");
+      }
+      return;
+    }
+
+    // Batch all DOM geometry reads before SVG attribute writes to prevent layout thrash
+    const stageRect = stageEl.getBoundingClientRect();
+    const isDesktopSide =
+      stageRect.width >= 1024 && stageRect.width / Math.max(1, stageRect.height) >= 1.05;
+    const desktopBadgeRects = isDesktopSide
+      ? EXPLODED_LAYERS.map((_, i) => desktopBadgeRefs.current[i]?.getBoundingClientRect() ?? null)
+      : null;
+    const mobileBadgeRect = !isDesktopSide
+      ? mobileBadgeRef.current?.getBoundingClientRect() ?? null
+      : null;
+
+    for (let i = 0; i < EXPLODED_LAYERS.length; i++) {
+      const g = lineGroupRefs.current[i];
+      const line = lineElRefs.current[i];
+      const halo = haloElRefs.current[i];
+      const dot = dotElRefs.current[i];
+      const anchor = anchors[i];
+      if (!g || !line || !halo || !dot || !anchor || !anchor.visible) {
+        g?.setAttribute("opacity", "0");
+        continue;
+      }
+
+      const layer = EXPLODED_LAYERS[i];
+      const isActive = i === activeIdx;
+
+      if (isDesktopSide && desktopBadgeRects) {
+        const badgeRect = desktopBadgeRects[i];
+        const isRevealed =
+          isActive ||
+          curProgress >= layer.scrollRange[0] - 0.02 ||
+          i === EXPLODED_LAYERS.length - 1;
+
+        if (!badgeRect || !isRevealed) {
+          g.setAttribute("opacity", "0");
+          continue;
+        }
+
+        const x1 = anchor.x;
+        const y1 = anchor.y;
+        const x2 = badgeRect.left - stageRect.left;
+        const y2 = badgeRect.top + badgeRect.height * 0.5 - stageRect.top;
+
+        if (x2 <= x1 + 6) {
+          g.setAttribute("opacity", "0");
+          continue;
+        }
+
+        line.setAttribute("x1", x1.toFixed(1));
+        line.setAttribute("y1", y1.toFixed(1));
+        line.setAttribute("x2", x2.toFixed(1));
+        line.setAttribute("y2", y2.toFixed(1));
+        line.setAttribute("stroke", isActive ? "#c84b22" : "rgba(22, 23, 26, 0.34)");
+        line.setAttribute("stroke-width", isActive ? "1.35" : "1");
+
+        halo.setAttribute("cx", x1.toFixed(1));
+        halo.setAttribute("cy", y1.toFixed(1));
+        halo.setAttribute("r", isActive ? "9" : "6");
+        halo.setAttribute(
+          "fill",
+          isActive ? "rgba(200, 75, 34, 0.16)" : "rgba(22, 23, 26, 0.06)"
+        );
+        halo.setAttribute(
+          "stroke",
+          isActive ? "rgba(200, 75, 34, 0.55)" : "rgba(22, 23, 26, 0.28)"
+        );
+
+        dot.setAttribute("cx", x1.toFixed(1));
+        dot.setAttribute("cy", y1.toFixed(1));
+        dot.setAttribute("r", isActive ? "3.4" : "2.3");
+        dot.setAttribute("fill", isActive ? "#c84b22" : "#3a3834");
+
+        g.setAttribute("opacity", isActive ? "1" : "0.82");
+      } else if (!isDesktopSide && mobileBadgeRect && isActive) {
+        const x1 = anchor.x;
+        const y1 = anchor.y;
+        const x2 = mobileBadgeRect.left + mobileBadgeRect.width * 0.5 - stageRect.left;
+        const y2 =
+          y1 < mobileBadgeRect.top - stageRect.top
+            ? mobileBadgeRect.top - stageRect.top - 2
+            : mobileBadgeRect.bottom - stageRect.top + 2;
+
+        line.setAttribute("x1", x1.toFixed(1));
+        line.setAttribute("y1", y1.toFixed(1));
+        line.setAttribute("x2", x2.toFixed(1));
+        line.setAttribute("y2", y2.toFixed(1));
+        line.setAttribute("stroke", "#c84b22");
+        line.setAttribute("stroke-width", "1.3");
+
+        halo.setAttribute("cx", x1.toFixed(1));
+        halo.setAttribute("cy", y1.toFixed(1));
+        halo.setAttribute("r", "8.5");
+        halo.setAttribute("fill", "rgba(200, 75, 34, 0.16)");
+        halo.setAttribute("stroke", "rgba(200, 75, 34, 0.55)");
+
+        dot.setAttribute("cx", x1.toFixed(1));
+        dot.setAttribute("cy", y1.toFixed(1));
+        dot.setAttribute("r", "3.2");
+        dot.setAttribute("fill", "#c84b22");
+
+        g.setAttribute("opacity", "1");
+      } else {
+        g.setAttribute("opacity", "0");
+      }
+    }
+  }, []);
 
   // Initialize Three.js Hero + Scroll Disassembly controller once
   useEffect(() => {
@@ -40,8 +187,18 @@ export function HeroExplodedTour({
     const ctrl = new KeyboardStageController({
       container: host,
       mode: "tour",
-      onLoaded: () => setWebglReady(true),
-      onError: () => setWebglReady(false),
+      onLoaded: () => {
+        stateRef.current.webglReady = true;
+        setWebglReady(true);
+      },
+      onError: () => {
+        stateRef.current.webglReady = false;
+        setWebglReady(false);
+      },
+      onLayerAnchorsUpdate: (anchors) => {
+        latestAnchorsRef.current = anchors;
+        syncLeaderLines();
+      },
     });
     controllerRef.current = ctrl;
 
@@ -64,6 +221,14 @@ export function HeroExplodedTour({
       onUpdate: (self) => {
         const p = self.progress;
         ctrl.setExplodeProgress(p);
+        const nextActive = EXPLODED_LAYERS.findIndex(
+          (l) => p >= l.scrollRange[0] && p <= l.scrollRange[1]
+        );
+        stateRef.current.progress = p;
+        stateRef.current.activeIdx =
+          nextActive >= 0 ? nextActive : p > 0.5 ? EXPLODED_LAYERS.length - 1 : 0;
+        stateRef.current.showDisassembly = p >= 0.07;
+
         if (Math.abs(p - lastProgressRef.current) >= 0.002 || p === 0 || p === 1) {
           lastProgressRef.current = p;
           setProgress(p);
@@ -85,7 +250,7 @@ export function HeroExplodedTour({
       ctrl.dispose();
       controllerRef.current = null;
     };
-  }, []);
+  }, [syncLeaderLines]);
 
   // Sync finish swatch selection into the hero 3D canvas cleanly
   useEffect(() => {
@@ -94,19 +259,16 @@ export function HeroExplodedTour({
     }
   }, [finish, webglReady]);
 
-  // Determine which exploded layer step (0..7) is active at current scroll progress
-  const activeLayerIdx = EXPLODED_LAYERS.findIndex(
-    (l) => progress >= l.scrollRange[0] && progress <= l.scrollRange[1]
-  );
-  const activeLayer = activeLayerIdx >= 0 ? EXPLODED_LAYERS[activeLayerIdx] : null;
-  const displayLayer =
-    activeLayer ??
-    (progress > 0.5 ? EXPLODED_LAYERS[EXPLODED_LAYERS.length - 1] : EXPLODED_LAYERS[0]);
-
-  // Aligned seamlessly with EXPLODED_LAYERS[0].scrollRange[0] = 0.07 to eliminate any blank dead zone
-  const inHeroMode = progress < 0.07;
-  const showLayerCard = !inHeroMode && activeLayer !== null;
-  const railVisible = progress > 0.04 && progress < 0.995;
+  // Re-sync SVG leader lines immediately when active layer or disassembly visibility shifts
+  useEffect(() => {
+    stateRef.current = {
+      progress,
+      activeIdx: displayLayerIdx,
+      showDisassembly,
+      webglReady,
+    };
+    syncLeaderLines();
+  }, [progress, displayLayerIdx, showDisassembly, webglReady, syncLeaderLines]);
 
   const scrollToProgress = (targetP: number) => {
     const sec = sectionRef.current;
@@ -137,7 +299,7 @@ export function HeroExplodedTour({
       {/* Anchor marker for Nav link "Disassembly" (~12% into the tour) */}
       <div id="exploded" className="pointer-events-none absolute top-[12%] h-px w-px scroll-mt-14" />
 
-      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
+      <div ref={stageRef} className="sticky top-0 h-[100dvh] w-full overflow-hidden">
         {/* Subtle radial warm gallery glow behind keyboard silhouette */}
         <div
           aria-hidden="true"
@@ -170,6 +332,42 @@ export function HeroExplodedTour({
             webglReady ? "opacity-100" : "opacity-0"
           }`}
         />
+
+        {/* Live 3D-Projected SVG Leader Lines & Anchor Dots */}
+        <svg
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 z-10 h-full w-full transition-opacity duration-300 ${
+            showDisassembly ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          {EXPLODED_LAYERS.map((layer, idx) => (
+            <g
+              key={layer.id}
+              ref={(el) => {
+                lineGroupRefs.current[idx] = el;
+              }}
+              opacity={0}
+            >
+              <line
+                ref={(el) => {
+                  lineElRefs.current[idx] = el;
+                }}
+                strokeLinecap="round"
+              />
+              <circle
+                ref={(el) => {
+                  haloElRefs.current[idx] = el;
+                }}
+                strokeWidth={1}
+              />
+              <circle
+                ref={(el) => {
+                  dotElRefs.current[idx] = el;
+                }}
+              />
+            </g>
+          ))}
+        </svg>
 
         {/* Top-left Hero Arrival Copy (fades cleanly once disassembly begins) */}
         <div
@@ -263,147 +461,206 @@ export function HeroExplodedTour({
           </div>
         </div>
 
-        {/* Active Layer Story Overlay (during 0.07..1.0 scroll disassembly) */}
+        {/* Desktop Top-Left Borderless CAD Indicator & Quick Explode Trigger */}
         <div
-          aria-hidden={!showLayerCard}
-          className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto max-w-[1440px] px-4 pb-4 sm:px-8 sm:pb-10 lg:px-12 transition-all duration-400 ${
-            showLayerCard ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-4"
+          aria-hidden={!showDisassembly}
+          className={`pointer-events-none absolute left-8 xl:left-12 top-20 z-20 hidden lg:flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.15em] text-ink-soft transition-opacity duration-200 ${
+            showDisassembly ? "opacity-100" : "opacity-0"
           }`}
         >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div
-              className={`max-w-md rounded-2xl border border-line-strong/80 bg-ground-elevated/92 p-4 sm:p-6 backdrop-blur-md shadow-[0_20px_50px_rgba(22,23,26,0.08)] ${
-                showLayerCard ? "pointer-events-auto" : "pointer-events-none"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="eyebrow text-accent tabular-nums whitespace-nowrap text-[10.5px] sm:text-[11px]">
-                  {displayLayer.indexLabel} / 08 · Layer Focus
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted tabular-nums whitespace-nowrap">
-                  {displayLayer.thicknessMm}
-                </span>
-              </div>
-              <h2 className="mt-1.5 sm:mt-2 font-display text-xl sm:text-[1.75rem] font-medium leading-[1.12] tracking-[-0.025em] text-ink">
-                {displayLayer.headline}
-              </h2>
-              <p className="mt-1.5 text-[13px] sm:text-sm leading-relaxed text-ink-soft">
-                {displayLayer.sentence}
-              </p>
-              <div className="mt-3 sm:mt-4 flex items-center justify-between gap-2 border-t border-line pt-2.5 sm:pt-3">
-                <span className="font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.11em] text-ink-muted">
-                  {displayLayer.specBadge}
-                </span>
+          <Layers className="h-3.5 w-3.5 text-accent" />
+          <span className="tabular-nums">
+            {displayLayer.indexLabel} / 08 · Live CAD Explode
+          </span>
+          {progress < 0.85 && (
+            <>
+              <span className="text-ink-muted">·</span>
+              <button
+                type="button"
+                tabIndex={showDisassembly ? 0 : -1}
+                onClick={() => scrollToProgress(0.96)}
+                className={`underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent cursor-pointer ${
+                  showDisassembly ? "pointer-events-auto" : "pointer-events-none"
+                }`}
+              >
+                Explode all 08
+              </button>
+            </>
+          )}
+        </div>
 
-                {/* Compact Mobile Prev/Next Layer Stepper */}
-                <div className="flex items-center gap-1 md:hidden shrink-0">
-                  <button
-                    type="button"
-                    aria-label="Previous disassembly layer"
-                    tabIndex={showLayerCard ? 0 : -1}
-                    onClick={() => stepLayer(-1)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-strong bg-ground text-ink active:bg-ink active:text-ground cursor-pointer"
-                  >
-                    <ChevronLeft className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next disassembly layer"
-                    tabIndex={showLayerCard ? 0 : -1}
-                    disabled={activeLayerIdx >= EXPLODED_LAYERS.length - 1}
-                    onClick={() => stepLayer(1)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-strong bg-ground text-ink disabled:opacity-35 active:bg-ink active:text-ground cursor-pointer"
-                  >
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Compact telemetry readout bottom-right */}
-            <div className="hidden lg:flex flex-col items-end gap-1 rounded-xl border border-line bg-ground-elevated/75 px-4 py-3 backdrop-blur-sm">
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
-                Exploded Separation
-              </span>
-              <span className="font-mono text-lg font-medium text-ink tabular-nums">
-                {Math.round(progress * 100)}%
-              </span>
-              <span className="font-mono text-[10px] text-ink-soft tabular-nums">
-                Deck Z · {displayLayer.zDeckMm}
-              </span>
-            </div>
+        {/* Desktop Bottom-Left Borderless Telemetry Readout */}
+        <div
+          aria-hidden={!showDisassembly}
+          className={`pointer-events-none absolute left-8 xl:left-12 bottom-7 z-20 hidden lg:flex items-center gap-5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft transition-opacity duration-200 ${
+            showDisassembly ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <div>
+            <span className="text-ink-muted block text-[9px]">Separation</span>
+            <span className="text-ink tabular-nums">{Math.round(progress * 100)}%</span>
+          </div>
+          <div className="h-5 w-px bg-line-strong" />
+          <div>
+            <span className="text-ink-muted block text-[9px]">Deck Z</span>
+            <span className="text-ink tabular-nums">{displayLayer.zDeckMm}</span>
+          </div>
+          <div className="h-5 w-px bg-line-strong" />
+          <div>
+            <span className="text-ink-muted block text-[9px]">Section</span>
+            <span className="text-ink tabular-nums">{displayLayer.thicknessMm}</span>
           </div>
         </div>
 
-        {/* Right-Side Interactive 8-Layer Scrubber Rail */}
+        {/* Desktop Right-Side Borderless 8-Part Leader-Line Callout Stack */}
         <aside
-          aria-label="Exploded layers navigation"
-          aria-hidden={!railVisible}
-          className={`fixed right-4 sm:right-7 top-1/2 z-30 -translate-y-1/2 hidden md:flex flex-col items-end gap-1.5 transition-opacity duration-400 ${
-            railVisible ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
+          aria-label="Exploded keyboard layers"
+          aria-hidden={!showDisassembly}
+          className={`pointer-events-none absolute right-6 xl:right-12 top-16 bottom-6 z-20 hidden lg:flex w-[370px] xl:w-[430px] flex-col justify-center transition-opacity duration-200 ${
+            showDisassembly ? "opacity-100" : "opacity-0"
           }`}
         >
-          <button
-            type="button"
-            tabIndex={railVisible ? 0 : -1}
-            onClick={() => scrollToProgress(0)}
-            className="group flex items-center gap-2 py-1 text-right cursor-pointer"
-            title="Assembled state"
-          >
-            <span
-              className={`font-mono text-[10px] tracking-[0.14em] uppercase transition-colors ${
-                inHeroMode ? "text-accent font-medium" : "text-ink-muted group-hover:text-ink"
-              }`}
-            >
-              00 Assembled
-            </span>
-            <span
-              className={`h-1.5 rounded-full transition-all ${
-                inHeroMode ? "w-5 bg-accent" : "w-2 bg-ink/25 group-hover:bg-ink/60"
-              }`}
-            />
-          </button>
+          <div className="flex flex-col gap-2 xl:gap-2.5">
+            {EXPLODED_LAYERS.map((layer, idx) => {
+              const isActive = idx === displayLayerIdx;
+              const isRevealed =
+                isActive ||
+                progress >= layer.scrollRange[0] - 0.02 ||
+                idx === EXPLODED_LAYERS.length - 1;
 
-          {EXPLODED_LAYERS.map((layer, idx) => {
-            const isActive = activeLayerIdx === idx;
-            return (
-              <button
-                key={layer.id}
-                type="button"
-                tabIndex={railVisible ? 0 : -1}
-                onClick={() => scrollToProgress(layer.focusProgress)}
-                className="group flex items-center gap-2 py-1 text-right cursor-pointer"
-                title={layer.title}
-              >
-                <span
-                  className={`font-mono text-[10px] tracking-[0.14em] uppercase transition-colors duration-100 ${
-                    isActive
-                      ? "text-accent font-medium"
-                      : "text-ink-muted opacity-75 group-hover:opacity-100 group-hover:text-ink"
-                  }`}
+              return (
+                <button
+                  key={layer.id}
+                  type="button"
+                  tabIndex={showDisassembly ? 0 : -1}
+                  aria-current={isActive ? "step" : undefined}
+                  onClick={() => scrollToProgress(layer.focusProgress)}
+                  className={`group flex items-start gap-3.5 py-1 text-left transition-opacity duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg ${
+                    showDisassembly ? "pointer-events-auto" : "pointer-events-none"
+                  } ${isRevealed ? "opacity-100" : "opacity-55 hover:opacity-90"}`}
                 >
-                  {layer.indexLabel} · {layer.id.replace("-", " ")}
-                </span>
-                <span
-                  className={`h-1.5 rounded-full transition-[width,background-color] duration-150 ${
-                    isActive ? "w-5 bg-accent" : "w-2 bg-ink/25 group-hover:bg-ink/60"
-                  }`}
-                />
-              </button>
-            );
-          })}
+                  <span
+                    ref={(el) => {
+                      desktopBadgeRefs.current[idx] = el;
+                    }}
+                    className={`mt-0.5 inline-flex h-7 w-7 xl:h-8 xl:w-8 shrink-0 items-center justify-center rounded-full border font-mono text-[10.5px] xl:text-[11px] tabular-nums transition-all duration-200 ${
+                      isActive
+                        ? "border-accent bg-accent text-ground-elevated shadow-[0_0_0_4px_rgba(200,75,34,0.16)]"
+                        : isRevealed
+                        ? "border-ink/40 bg-ground text-ink group-hover:border-ink"
+                        : "border-line-strong bg-ground text-ink-muted group-hover:border-ink/50 group-hover:text-ink"
+                    }`}
+                  >
+                    {layer.indexLabel}
+                  </span>
+
+                  <div className="min-w-0 flex-1 pt-0.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span
+                        className={`font-display text-[15px] xl:text-[17px] font-medium leading-tight tracking-[-0.02em] transition-colors ${
+                          isActive ? "text-ink" : "text-ink/85 group-hover:text-ink"
+                        }`}
+                      >
+                        {layer.title}
+                      </span>
+                      {isActive && (
+                        <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-accent-deep tabular-nums whitespace-nowrap shrink-0">
+                          {layer.thicknessMm}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="mt-0.5 text-[12px] xl:text-[12.5px] leading-snug text-ink-soft">
+                      {layer.shortSpec}
+                    </p>
+
+                    {isActive && (
+                      <div className="mt-1.5 space-y-1">
+                        <p className="text-[12.5px] leading-relaxed text-ink-soft">
+                          {layer.sentence}
+                        </p>
+                        <p className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-accent-deep">
+                          {layer.specBadge}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </aside>
 
-        {/* Subtle interactive badge top-right during disassembly */}
+        {/* Mobile & Portrait Tablet Borderless Active-Layer Callout (with Live 3D Leader Line) */}
         <div
-          className={`pointer-events-none fixed right-6 top-20 z-20 hidden lg:flex items-center gap-2 rounded-full border border-line bg-ground-elevated/75 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft backdrop-blur-sm transition-opacity duration-300 ${
-            !inHeroMode && progress < 0.99 ? "opacity-100 visible" : "opacity-0 invisible"
+          aria-hidden={!showDisassembly}
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 lg:hidden bg-gradient-to-t from-ground via-ground/88 to-transparent px-5 pt-10 pb-5 sm:px-8 sm:pb-8 transition-opacity duration-200 ${
+            showDisassembly ? "opacity-100" : "opacity-0"
           }`}
         >
-          <Layers className="h-3 w-3 text-accent" />
-          <span>8-Layer Live CAD Explode</span>
+          <div className="mx-auto max-w-xl">
+            <div className="flex items-start justify-between gap-3.5">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                  <span className="eyebrow text-accent-deep tabular-nums text-[10px]">
+                    {displayLayer.indexLabel} / 08 · {displayLayer.title}
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted tabular-nums whitespace-nowrap">
+                    {displayLayer.thicknessMm}
+                  </span>
+                </div>
+
+                <h2 className="mt-1 font-display text-xl sm:text-2xl font-medium leading-[1.12] tracking-[-0.025em] text-ink">
+                  {displayLayer.headline}
+                </h2>
+                <p className="mt-1 text-[13px] sm:text-sm leading-relaxed text-ink-soft">
+                  {displayLayer.sentence}
+                </p>
+              </div>
+
+              <span
+                ref={mobileBadgeRef}
+                className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-accent bg-accent font-mono text-[11px] font-medium text-ground-elevated tabular-nums shadow-[0_0_0_4px_rgba(200,75,34,0.14)]"
+              >
+                {displayLayer.indexLabel}
+              </span>
+            </div>
+
+            <div
+              className={`mt-3 flex items-center justify-between gap-3 border-t border-line pt-2.5 ${
+                showDisassembly ? "pointer-events-auto" : "pointer-events-none"
+              }`}
+            >
+              <span className="font-mono text-[9.5px] sm:text-[10px] uppercase leading-snug tracking-[0.1em] text-ink-muted">
+                {displayLayer.specBadge}
+              </span>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  aria-label="Previous disassembly layer"
+                  tabIndex={showDisassembly ? 0 : -1}
+                  onClick={() => stepLayer(-1)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-strong text-ink transition-colors active:bg-ink active:text-ground cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next disassembly layer"
+                  tabIndex={showDisassembly ? 0 : -1}
+                  disabled={displayLayerIdx >= EXPLODED_LAYERS.length - 1}
+                  onClick={() => stepLayer(1)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-strong text-ink disabled:opacity-35 transition-colors active:bg-ink active:text-ground cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
+

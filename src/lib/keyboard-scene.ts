@@ -3,15 +3,23 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { FinishSpec } from "./keyboard-data";
+import { EXPLODED_LAYERS, type FinishSpec } from "./keyboard-data";
 
 export type StudioCameraPreset = "hero" | "top" | "side" | "exploded" | "usbc" | "bottom";
+
+export interface LayerAnchorPoint {
+  id: string;
+  x: number;
+  y: number;
+  visible: boolean;
+}
 
 interface ControllerOptions {
   container: HTMLElement;
   mode: "tour" | "studio";
   onLoaded?: () => void;
   onError?: (err: unknown) => void;
+  onLayerAnchorsUpdate?: (anchors: LayerAnchorPoint[]) => void;
 }
 
 const CAMERA_PRESETS: Record<
@@ -41,6 +49,8 @@ export class KeyboardStageController {
   private clipDuration = 10.633333;
 
   private modelRoot: THREE.Object3D | null = null;
+  private layerRoots = new Map<string, THREE.Object3D>();
+  private layerRootNames = new Set(EXPLODED_LAYERS.map((l) => l.rootName));
   private caseMaterials: THREE.MeshStandardMaterial[] = [];
   private brassMaterials: THREE.MeshStandardMaterial[] = [];
   private keycapMaterials: THREE.MeshStandardMaterial[] = [];
@@ -56,6 +66,8 @@ export class KeyboardStageController {
   private pointerY = 0;
   private smoothPtrX = 0;
   private smoothPtrY = 0;
+  private viewW = 1;
+  private viewH = 1;
   private paused = false;
   private disposed = false;
   private rafId: number | null = null;
@@ -63,8 +75,17 @@ export class KeyboardStageController {
   private currentPresetId: StudioCameraPreset = "hero";
   private resizeObserver: ResizeObserver;
 
+  private projVec = new THREE.Vector3();
+  private anchorResults: LayerAnchorPoint[] = EXPLODED_LAYERS.map((l) => ({
+    id: l.id,
+    x: 0,
+    y: 0,
+    visible: false,
+  }));
+
   private onLoaded?: () => void;
   private onError?: (err: unknown) => void;
+  private onLayerAnchorsUpdate?: (anchors: LayerAnchorPoint[]) => void;
 
   // Smooth camera transition target for Studio preset switching
   private camTween: {
@@ -84,9 +105,12 @@ export class KeyboardStageController {
     this.mode = opts.mode;
     this.onLoaded = opts.onLoaded;
     this.onError = opts.onError;
+    this.onLayerAnchorsUpdate = opts.onLayerAnchorsUpdate;
 
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
+    this.viewW = width;
+    this.viewH = height;
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -213,6 +237,10 @@ export class KeyboardStageController {
         this.modelRoot = root;
 
         root.traverse((obj) => {
+          if (this.layerRootNames.has(obj.name)) {
+            this.layerRoots.set(obj.name, obj);
+          }
+
           if (obj.name.startsWith("Keycap_K_")) {
             this.keycapMeshes.set(obj.name, {
               obj,
@@ -262,6 +290,12 @@ export class KeyboardStageController {
           this.action.paused = true;
           this.action.time = 0;
           this.mixer.update(0);
+        }
+
+        root.updateMatrixWorld(true);
+        if (this.mode === "tour") {
+          this.updateTourCamera();
+          this.emitLayerAnchors();
         }
 
         dracoLoader.dispose();
@@ -397,34 +431,82 @@ export class KeyboardStageController {
     const p = this.currentProgress;
     const aspect = this.camera.aspect || 1.6;
     const isPortrait = aspect < 1.05;
+    const useSideLayout = this.viewW >= 1024 && !isPortrait;
     const pull = isPortrait ? Math.min(2.3, 1.2 / Math.max(0.36, aspect)) : 1.0;
-
-    // Desktop places hero low-right clearing editorial copy; portrait centers cleanly and lifts exploded layers clear of the bottom card.
-    const pos0 = new THREE.Vector3(-0.34 * pull, 0.27 * pull, 0.49 * pull);
-    const tgt0 = new THREE.Vector3(isPortrait ? 0 : -0.055, isPortrait ? 0.088 : 0.084, 0.01);
-
-    const midPull = isPortrait ? pull * 1.06 : 1.0;
-    const posMid = new THREE.Vector3(-0.47 * midPull, 0.34 * midPull, 0.62 * midPull);
-    const tgtMid = new THREE.Vector3(isPortrait ? 0 : -0.02, isPortrait ? 0.048 : 0.088, 0);
-
-    const endPull = isPortrait ? pull * 1.12 : 1.0;
-    const posEnd = new THREE.Vector3(-0.56 * endPull, 0.42 * endPull, 0.78 * endPull);
-    const tgtEnd = new THREE.Vector3(0, isPortrait ? 0.042 : 0.142, 0);
 
     const pos = new THREE.Vector3();
     const tgt = new THREE.Vector3();
     let fov = isPortrait ? 34 : 31;
 
-    if (p < 0.5) {
-      const k = THREE.MathUtils.smoothstep(p, 0, 0.5);
-      pos.lerpVectors(pos0, posMid, k);
-      tgt.lerpVectors(tgt0, tgtMid, k);
-      fov = THREE.MathUtils.lerp(isPortrait ? 34 : 31, isPortrait ? 35 : 32, k);
+    if (useSideLayout) {
+      const desktopPull = aspect < 1.5 ? Math.min(1.26, 1.5 / aspect) : 1.0;
+      const shift = THREE.MathUtils.clamp((aspect - 0.95) / 0.65, 0.72, 1.0);
+
+      const pos0 = new THREE.Vector3(-0.34, 0.27, 0.49);
+      const tgt0 = new THREE.Vector3(-0.055, 0.084, 0.01);
+
+      const posEarly = new THREE.Vector3(
+        -0.43 * desktopPull,
+        0.31 * desktopPull,
+        0.58 * desktopPull
+      );
+      const tgtEarly = new THREE.Vector3(0.105 * shift, 0.072, 0.06 * shift);
+
+      const posMid = new THREE.Vector3(
+        -0.51 * desktopPull,
+        0.36 * desktopPull,
+        0.68 * desktopPull
+      );
+      const tgtMid = new THREE.Vector3(0.112 * shift, 0.098, 0.064 * shift);
+
+      const posEnd = new THREE.Vector3(
+        -0.61 * desktopPull,
+        0.45 * desktopPull,
+        0.85 * desktopPull
+      );
+      const tgtEnd = new THREE.Vector3(0.122 * shift, 0.145, 0.07 * shift);
+
+      if (p < 0.14) {
+        const k = THREE.MathUtils.smoothstep(p, 0, 0.14);
+        pos.lerpVectors(pos0, posEarly, k);
+        tgt.lerpVectors(tgt0, tgtEarly, k);
+        fov = THREE.MathUtils.lerp(31, 31.5, k);
+      } else if (p < 0.52) {
+        const k = THREE.MathUtils.smoothstep(p, 0.14, 0.52);
+        pos.lerpVectors(posEarly, posMid, k);
+        tgt.lerpVectors(tgtEarly, tgtMid, k);
+        fov = THREE.MathUtils.lerp(31.5, 32.5, k);
+      } else {
+        const k = THREE.MathUtils.smoothstep(p, 0.52, 1.0);
+        pos.lerpVectors(posMid, posEnd, k);
+        tgt.lerpVectors(tgtMid, tgtEnd, k);
+        fov = THREE.MathUtils.lerp(32.5, 33.5, k);
+      }
     } else {
-      const k = THREE.MathUtils.smoothstep(p, 0.5, 1.0);
-      pos.lerpVectors(posMid, posEnd, k);
-      tgt.lerpVectors(tgtMid, tgtEnd, k);
-      fov = THREE.MathUtils.lerp(isPortrait ? 35 : 32, isPortrait ? 36 : 33.5, k);
+      // Compact/portrait centers horizontally and lifts exploded layers clear of the bottom callout.
+      const compactPull = isPortrait ? pull : 1.12;
+      const pos0 = new THREE.Vector3(-0.34 * compactPull, 0.27 * compactPull, 0.49 * compactPull);
+      const tgt0 = new THREE.Vector3(isPortrait ? 0 : -0.055, isPortrait ? 0.088 : 0.084, 0.01);
+
+      const midPull = compactPull * 1.06;
+      const posMid = new THREE.Vector3(-0.47 * midPull, 0.34 * midPull, 0.62 * midPull);
+      const tgtMid = new THREE.Vector3(0, 0.048, 0);
+
+      const endPull = compactPull * 1.12;
+      const posEnd = new THREE.Vector3(-0.56 * endPull, 0.42 * endPull, 0.78 * endPull);
+      const tgtEnd = new THREE.Vector3(0, 0.044, 0);
+
+      if (p < 0.5) {
+        const k = THREE.MathUtils.smoothstep(p, 0, 0.5);
+        pos.lerpVectors(pos0, posMid, k);
+        tgt.lerpVectors(tgt0, tgtMid, k);
+        fov = THREE.MathUtils.lerp(isPortrait ? 34 : 31, isPortrait ? 35 : 32, k);
+      } else {
+        const k = THREE.MathUtils.smoothstep(p, 0.5, 1.0);
+        pos.lerpVectors(posMid, posEnd, k);
+        tgt.lerpVectors(tgtMid, tgtEnd, k);
+        fov = THREE.MathUtils.lerp(isPortrait ? 35 : 32, isPortrait ? 36 : 33.5, k);
+      }
     }
 
     pos.x += this.smoothPtrX * 0.032;
@@ -436,6 +518,33 @@ export class KeyboardStageController {
       this.camera.fov = fov;
       this.camera.updateProjectionMatrix();
     }
+  }
+
+  private emitLayerAnchors() {
+    if (!this.onLayerAnchorsUpdate || !this.modelRoot || this.layerRoots.size === 0) return;
+    this.modelRoot.updateMatrixWorld(true);
+    this.camera.updateMatrixWorld();
+
+    const w = this.viewW;
+    const h = this.viewH;
+    for (let i = 0; i < EXPLODED_LAYERS.length; i++) {
+      const layer = EXPLODED_LAYERS[i];
+      const obj = this.layerRoots.get(layer.rootName);
+      const out = this.anchorResults[i];
+      if (!obj) {
+        out.visible = false;
+        continue;
+      }
+      this.projVec.set(layer.anchorLocal[0], layer.anchorLocal[1], layer.anchorLocal[2]);
+      obj.localToWorld(this.projVec);
+      this.projVec.project(this.camera);
+
+      out.x = (this.projVec.x * 0.5 + 0.5) * w;
+      out.y = (-this.projVec.y * 0.5 + 0.5) * h;
+      out.visible = this.projVec.z >= -1 && this.projVec.z <= 1;
+    }
+
+    this.onLayerAnchorsUpdate(this.anchorResults);
   }
 
   private startLoop() {
@@ -474,6 +583,7 @@ export class KeyboardStageController {
 
     if (this.mode === "tour") {
       this.updateTourCamera();
+      this.emitLayerAnchors();
     } else if (this.controls) {
       if (this.camTween.active) {
         const camAlpha = step(0.09);
@@ -500,11 +610,16 @@ export class KeyboardStageController {
     if (this.disposed) return;
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
+    this.viewW = width;
+    this.viewH = height;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
-    if (this.mode === "studio") {
+    if (this.mode === "tour") {
+      this.updateTourCamera();
+      this.emitLayerAnchors();
+    } else if (this.mode === "studio") {
       const framed = this.computeStudioPresetPose(this.currentPresetId);
       this.camTween.goalPos.copy(framed.pos);
       this.camTween.goalTarget.copy(framed.target);
