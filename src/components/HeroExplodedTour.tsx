@@ -4,7 +4,13 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Layers } from "lucide-react";
-import { EXPLODED_LAYERS, FINISHES, type FinishSpec } from "@/lib/keyboard-data";
+import {
+  EXPLODED_LAYERS,
+  FINISHES,
+  formatInr,
+  getBarebonesPriceInr,
+  type FinishSpec,
+} from "@/lib/keyboard-data";
 import { KeyboardStageController, type LayerAnchorPoint } from "@/lib/keyboard-scene";
 
 interface HeroExplodedTourProps {
@@ -418,7 +424,7 @@ export function HeroExplodedTour({
                 onClick={onOpenReserve}
                 className="inline-flex min-h-[38px] items-center gap-1.5 px-2 py-1.5 text-xs font-mono uppercase tracking-[0.14em] text-ink-soft transition-colors hover:text-accent cursor-pointer"
               >
-                <span>From ${FINISHES[0].basePriceUsd - 45}</span>
+                <span>From {formatInr(getBarebonesPriceInr(finish))}</span>
               </button>
             </div>
 

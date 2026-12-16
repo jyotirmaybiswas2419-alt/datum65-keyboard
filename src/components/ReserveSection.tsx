@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import type { FinishSpec } from "@/lib/keyboard-data";
+import { formatInr, getBarebonesPriceInr, type FinishSpec } from "@/lib/keyboard-data";
 
 interface ReserveSectionProps {
   finish: FinishSpec;
@@ -33,7 +33,7 @@ export function ReserveSection({ finish, onOpenReserve, onJumpTo }: ReserveSecti
                 onClick={onOpenReserve}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ink px-6 py-3 text-xs font-medium uppercase tracking-[0.14em] text-ground-elevated transition-colors hover:bg-accent cursor-pointer"
               >
-                <span>Reserve · From ${finish.basePriceUsd - 45}</span>
+                <span>Reserve · From {formatInr(getBarebonesPriceInr(finish))}</span>
                 <ArrowUpRight className="h-4 w-4" />
               </button>
               <button
@@ -49,10 +49,10 @@ export function ReserveSection({ finish, onOpenReserve, onJumpTo }: ReserveSecti
           <div className="lg:col-span-5">
             <div className="overflow-hidden rounded-2xl border border-line bg-ground-elevated">
               <Image
-                src="/renders/01_hero_assembled.webp"
-                alt="DATUM 65 assembled finish studio shot"
-                width={2400}
-                height={1350}
+                src={finish.previewImage}
+                alt={`${finish.name} DATUM 65 assembled studio shot`}
+                width={1200}
+                height={675}
                 loading="eager"
                 className="aspect-[16/10] w-full object-cover object-center"
               />

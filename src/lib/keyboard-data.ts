@@ -38,7 +38,8 @@ export interface FinishSpec {
   keycapLabel: string;
   weightLabel: string;
   editionNote: string;
-  basePriceUsd: number;
+  basePriceInr: number;
+  previewImage: string;
   atlasUrl: string;
   /** Three.js PBR material values */
   caseColorHex: string;
@@ -52,6 +53,21 @@ export interface FinishSpec {
   swatchWeight: string;
   legendAlphaColor: string;
   legendModColor: string;
+}
+
+export const BAREBONES_DISCOUNT_INR = 4000;
+export const ASSEMBLED_PREMIUM_INR = 1500;
+
+export function getBarebonesPriceInr(finish: FinishSpec): number {
+  return finish.basePriceInr - BAREBONES_DISCOUNT_INR;
+}
+
+export function getAssembledPriceInr(finish: FinishSpec): number {
+  return finish.basePriceInr + ASSEMBLED_PREMIUM_INR;
+}
+
+export function formatInr(amount: number): string {
+  return `₹${amount.toLocaleString("en-IN")}`;
 }
 
 export interface SoundProfile {
@@ -300,7 +316,8 @@ export const FINISHES: FinishSpec[] = [
     keycapLabel: "Porcelain Cream / Sage PBT",
     weightLabel: "Champagne C360 Brass",
     editionNote: "Batch 01 Signature Glaze",
-    basePriceUsd: 265,
+    basePriceInr: 22500,
+    previewImage: "/renders/finish-celadon.webp",
     atlasUrl: "/textures/keycap_atlas_celadon.webp",
     caseColorHex: "#2f4a3d",
     caseRoughness: 0.34,
@@ -322,7 +339,8 @@ export const FINISHES: FinishSpec[] = [
     keycapLabel: "Warm Bone / Slate Navy PBT",
     weightLabel: "Satin Brushed C360 Brass",
     editionNote: "Atelier Navy Run · 150 Units",
-    basePriceUsd: 270,
+    basePriceInr: 23000,
+    previewImage: "/renders/finish-navy.webp",
     atlasUrl: "/textures/keycap_atlas_navy.webp",
     caseColorHex: "#1c2c42",
     caseRoughness: 0.33,
@@ -344,7 +362,8 @@ export const FINISHES: FinishSpec[] = [
     keycapLabel: "Parchment / Espresso PBT",
     weightLabel: "Satin Rose Brass",
     editionNote: "Gallery Oxblood · 100 Units",
-    basePriceUsd: 275,
+    basePriceInr: 23500,
+    previewImage: "/renders/finish-burgundy.webp",
     atlasUrl: "/textures/keycap_atlas_burgundy.webp",
     caseColorHex: "#4d1e25",
     caseRoughness: 0.34,
@@ -366,7 +385,8 @@ export const FINISHES: FinishSpec[] = [
     keycapLabel: "Chalk Ivory / Pebble PBT",
     weightLabel: "Satin Brushed C360 Brass",
     editionNote: "Foundry Edition",
-    basePriceUsd: 265,
+    basePriceInr: 22500,
+    previewImage: "/renders/finish-graphite.webp",
     atlasUrl: "/textures/keycap_atlas_graphite.webp",
     caseColorHex: "#24272c",
     caseRoughness: 0.34,
@@ -388,7 +408,8 @@ export const FINISHES: FinishSpec[] = [
     keycapLabel: "Carbon / Jet Slate PBT",
     weightLabel: "Smoked Bronze PVD",
     editionNote: "Studio Dark Run · 150 Units",
-    basePriceUsd: 275,
+    basePriceInr: 23500,
+    previewImage: "/renders/finish-obsidian.webp",
     atlasUrl: "/textures/keycap_atlas_obsidian.webp",
     caseColorHex: "#15161a",
     caseRoughness: 0.36,
@@ -410,7 +431,8 @@ export const FINISHES: FinishSpec[] = [
     keycapLabel: "Linen Cream / Espresso PBT",
     weightLabel: "Mirror Brushed Brass",
     editionNote: "Architectural Edition · 120 Units",
-    basePriceUsd: 280,
+    basePriceInr: 24000,
+    previewImage: "/renders/finish-champagne.webp",
     atlasUrl: "/textures/keycap_atlas_champagne.webp",
     caseColorHex: "#bfa889",
     caseRoughness: 0.36,

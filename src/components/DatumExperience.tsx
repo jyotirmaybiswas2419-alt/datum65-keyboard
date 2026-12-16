@@ -4,7 +4,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { FINISHES, type FinishSpec, type SoundProfile } from "@/lib/keyboard-data";
+import {
+  FINISHES,
+  formatInr,
+  getBarebonesPriceInr,
+  type FinishSpec,
+  type SoundProfile,
+} from "@/lib/keyboard-data";
 import { Header } from "./Header";
 import { HeroExplodedTour } from "./HeroExplodedTour";
 import { PhilosophySection } from "./PhilosophySection";
@@ -112,7 +118,7 @@ export function DatumExperience() {
   return (
     <div className="relative min-h-screen bg-ground text-ink">
       <Header
-        priceLabel={`$${activeFinish.basePriceUsd - 45}+`}
+        priceLabel={`${formatInr(getBarebonesPriceInr(activeFinish))}+`}
         onJumpTo={handleJumpTo}
         onOpenReserve={() => setReserveOpen(true)}
       />

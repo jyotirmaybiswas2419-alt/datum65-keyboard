@@ -1,10 +1,14 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { X, CheckCircle2 } from "lucide-react";
 import {
   FINISHES,
   SOUND_PROFILES,
+  formatInr,
+  getAssembledPriceInr,
+  getBarebonesPriceInr,
   type FinishSpec,
   type SoundProfile,
 } from "@/lib/keyboard-data";
@@ -51,8 +55,8 @@ export function ReserveDrawer({
     };
   }, [open, onClose]);
 
-  const totalUsd =
-    buildType === "assembled" ? finish.basePriceUsd + 20 : finish.basePriceUsd - 45;
+  const totalInr =
+    buildType === "assembled" ? getAssembledPriceInr(finish) : getBarebonesPriceInr(finish);
 
   const selectedSound = SOUND_PROFILES.find((s) => s.id === soundId) ?? SOUND_PROFILES[0];
 
@@ -101,7 +105,18 @@ export function ReserveDrawer({
           </div>
 
           {submitted ? (
-            <div className="mt-8 rounded-2xl border border-line-strong bg-ground p-6">
+            <div className="mt-6 rounded-2xl border border-line-strong bg-ground p-6">
+              <div className="mb-4 overflow-hidden rounded-xl border border-line bg-ground-elevated">
+                <div className="relative aspect-[16/9] max-h-[160px] w-full">
+                  <Image
+                    src={finish.previewImage}
+                    alt={`${finish.name} — DATUM 65 preview`}
+                    fill
+                    sizes="(max-width: 512px) 100vw, 440px"
+                    className="object-cover object-center"
+                  />
+                </div>
+              </div>
               <div className="flex items-center gap-2 text-accent-deep">
                 <CheckCircle2 className="h-5 w-5" />
                 <span className="eyebrow">Reservation Request Recorded</span>
@@ -129,7 +144,7 @@ export function ReserveDrawer({
                 )}
                 <div className="flex justify-between font-medium text-ink pt-2 border-t border-line">
                   <span>Allocation Total</span>
-                  <span className="tabular-nums">${totalUsd} USD</span>
+                  <span className="tabular-nums">{formatInr(totalInr)} INR</span>
                 </div>
               </div>
               <button
@@ -145,6 +160,32 @@ export function ReserveDrawer({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              {/* Dynamic Finish Product Preview Card */}
+              <div className="overflow-hidden rounded-2xl border border-line bg-ground">
+                <div className="relative aspect-[16/9] max-h-[168px] w-full overflow-hidden bg-ground-elevated">
+                  <Image
+                    key={finish.id}
+                    src={finish.previewImage}
+                    alt={`${finish.name} — DATUM 65 mechanical keyboard`}
+                    fill
+                    sizes="(max-width: 512px) 100vw, 460px"
+                    priority
+                    className="object-cover object-center transition-opacity duration-300"
+                  />
+                  <span className="absolute left-3 top-2.5 rounded-full border border-line-strong/70 bg-ground/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink backdrop-blur-sm">
+                    {finish.name}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 border-t border-line px-3.5 py-2 text-[11px] text-ink-soft">
+                  <span className="truncate">
+                    {finish.caseLabel} · {finish.weightLabel}
+                  </span>
+                  <span className="font-mono font-medium text-ink shrink-0 tabular-nums">
+                    {formatInr(totalInr)}
+                  </span>
+                </div>
+              </div>
+
               {/* Edition Toggle */}
               <div>
                 <label className="eyebrow text-ink-muted block mb-2.5">01 · Kit Format</label>
@@ -165,7 +206,7 @@ export function ReserveDrawer({
                       Switches + Cherry PBT caps
                     </span>
                     <span className="mt-2 block font-mono text-xs font-medium text-ink tabular-nums">
-                      ${finish.basePriceUsd + 20}
+                      {formatInr(getAssembledPriceInr(finish))}
                     </span>
                   </button>
                   <button
@@ -182,7 +223,7 @@ export function ReserveDrawer({
                       Case, weight, PC plate, PCB
                     </span>
                     <span className="mt-2 block font-mono text-xs font-medium text-ink tabular-nums">
-                      ${finish.basePriceUsd - 45}
+                      {formatInr(getBarebonesPriceInr(finish))}
                     </span>
                   </button>
                 </div>
@@ -212,8 +253,8 @@ export function ReserveDrawer({
                           />
                           <div className="min-w-0">
                             <span className="text-xs font-medium block truncate">{f.name}</span>
-                            <span className="text-[10px] text-ink-soft block truncate">
-                              ${f.basePriceUsd}
+                            <span className="text-[10px] text-ink-soft block truncate tabular-nums">
+                              {formatInr(f.basePriceInr)}
                             </span>
                           </div>
                         </div>
@@ -270,14 +311,14 @@ export function ReserveDrawer({
                 <div className="flex items-baseline justify-between">
                   <span className="text-sm text-ink-soft">Estimated Allocation</span>
                   <span className="font-display text-2xl font-medium tabular-nums">
-                    ${totalUsd}
+                    {formatInr(totalInr)}
                   </span>
                 </div>
                 <button
                   type="submit"
                   className="mt-4 min-h-[44px] w-full rounded-full bg-ink py-3 text-xs font-medium uppercase tracking-[0.14em] text-ground-elevated transition-colors hover:bg-accent cursor-pointer"
                 >
-                  Request Batch 01 Slot · ${totalUsd}
+                  Request Batch 01 Slot · {formatInr(totalInr)}
                 </button>
                 <p className="mt-2.5 text-center text-[11px] text-ink-muted">
                   No immediate charge · Ships Q3 · 30-day desk trial · 2-year hardware warranty

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Rotate3d, Check, ZoomIn, ZoomOut } from "lucide-react";
-import { FINISHES, type FinishSpec } from "@/lib/keyboard-data";
+import { FINISHES, formatInr, type FinishSpec } from "@/lib/keyboard-data";
 import { KeyboardStageController, type StudioCameraPreset } from "@/lib/keyboard-scene";
 
 function subscribeCoarsePointer(onChange: () => void) {
@@ -257,7 +257,9 @@ export function FinishStudioSection({
 
                   <div className="mt-6 flex items-center justify-between border-t border-line pt-4 font-mono text-[11px] uppercase tracking-[0.12em]">
                     <span className="text-ink-muted">{item.weightLabel}</span>
-                    <span className="text-ink font-medium tabular-nums">${item.basePriceUsd}</span>
+                    <span className="text-ink font-medium tabular-nums">
+                      {formatInr(item.basePriceInr)}
+                    </span>
                   </div>
                 </button>
               );

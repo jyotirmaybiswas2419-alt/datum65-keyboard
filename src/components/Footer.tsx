@@ -41,7 +41,7 @@ export function Footer({ onJumpTo }: FooterProps) {
                 ["exploded", "Exploded Disassembly"],
                 ["craft", "Macro Details"],
                 ["sound", "Acoustic Lab"],
-                ["finishes", "Three Finishes"],
+                ["finishes", "Six Finishes"],
                 ["specs", "Anatomy & Specs"],
               ].map(([id, label]) => (
                 <li key={id}>
@@ -70,7 +70,11 @@ export function Footer({ onJumpTo }: FooterProps) {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-line-on-dark pt-6 text-xs text-ink-on-dark-soft sm:flex-row sm:items-center sm:justify-between">
-          <span>DATUM 65 · Batch 01 · Engineered Hardware Showcase</span>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span>DATUM 65 · Batch 01 · Engineered Hardware Showcase</span>
+            <span className="hidden sm:inline text-ink-on-dark-soft/45">·</span>
+            <span className="font-medium text-ink-on-dark">Crafted by Jyotirmay Biswas</span>
+          </div>
           <span className="font-mono text-[11px]">326.0 × 116.8 mm · 1.72 kg · Rev 1.2</span>
         </div>
       </div>
