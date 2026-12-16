@@ -514,18 +514,18 @@ export class KeyboardStageController {
         fov = THREE.MathUtils.lerp(32.5, 33.5, k);
       }
     } else {
-      // Compact/portrait centers horizontally and lifts exploded layers clear of the bottom callout.
+      // Compact/portrait places Hero keyboard cleanly below top copy/swatches, then lifts exploded layers clear of the bottom callout.
       const compactPull = isPortrait ? pull : 1.12;
       const pos0 = new THREE.Vector3(-0.34 * compactPull, 0.27 * compactPull, 0.49 * compactPull);
-      const tgt0 = new THREE.Vector3(isPortrait ? 0 : -0.055, isPortrait ? 0.088 : 0.084, 0.01);
+      const tgt0 = new THREE.Vector3(isPortrait ? 0 : -0.055, isPortrait ? 0.132 : 0.084, 0.01);
 
       const midPull = compactPull * 1.06;
       const posMid = new THREE.Vector3(-0.47 * midPull, 0.34 * midPull, 0.62 * midPull);
-      const tgtMid = new THREE.Vector3(0, 0.048, 0);
+      const tgtMid = new THREE.Vector3(0, 0.052, 0);
 
       const endPull = compactPull * 1.12;
       const posEnd = new THREE.Vector3(-0.56 * endPull, 0.42 * endPull, 0.78 * endPull);
-      const tgtEnd = new THREE.Vector3(0, 0.044, 0);
+      const tgtEnd = new THREE.Vector3(0, 0.048, 0);
 
       if (p < 0.5) {
         const k = THREE.MathUtils.smoothstep(p, 0, 0.5);

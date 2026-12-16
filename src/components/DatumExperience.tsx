@@ -100,9 +100,10 @@ export function DatumExperience() {
   }, []);
 
   const handleScrollToY = useCallback((y: number) => {
-    const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(y, { duration: 1.15, easing: easeOutQuart });
+      lenisRef.current.scrollTo(y, { duration: 0.85, easing: easeInOutCubic });
     } else {
       window.scrollTo({ top: y, behavior: "smooth" });
     }

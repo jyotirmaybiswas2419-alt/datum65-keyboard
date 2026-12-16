@@ -206,8 +206,12 @@ export function FinishStudioSection({
             </div>
           </div>
 
-          {/* 6 Finish Selection Cards */}
-          <div className="grid grid-cols-1 gap-px bg-line border-t border-line sm:grid-cols-2 lg:grid-cols-3">
+          {/* 6 Finish Selection Cards (horizontal snap carousel on mobile, grid on sm+) */}
+          <div className="flex items-center justify-between border-t border-line bg-ground/60 px-4 pt-3 font-mono text-[10px] uppercase tracking-[0.13em] text-ink-muted sm:hidden">
+            <span>{FINISHES.length} Colorways</span>
+            <span>Swipe →</span>
+          </div>
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 bg-ground-elevated px-4 py-3.5 overscroll-x-contain sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-px sm:bg-line sm:p-0 sm:border-t sm:border-line">
             {FINISHES.map((item) => {
               const selected = item.id === finish.id;
               return (
@@ -215,8 +219,10 @@ export function FinishStudioSection({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectFinish(item.id)}
-                  className={`group flex flex-col justify-between p-6 sm:p-7 text-left transition-colors duration-200 cursor-pointer ${
-                    selected ? "bg-ground" : "bg-ground-elevated hover:bg-ground/65"
+                  className={`group flex flex-col justify-between w-[76vw] max-w-[285px] shrink-0 snap-start rounded-2xl border p-5 text-left transition-colors duration-200 cursor-pointer sm:w-auto sm:max-w-none sm:rounded-none sm:border-0 sm:p-7 ${
+                    selected
+                      ? "border-ink/40 bg-ground sm:bg-ground"
+                      : "border-line bg-ground-elevated hover:bg-ground/65"
                   }`}
                 >
                   <div>

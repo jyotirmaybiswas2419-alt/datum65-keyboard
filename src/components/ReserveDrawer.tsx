@@ -191,7 +191,7 @@ export function ReserveDrawer({
               {/* Colorway Selector */}
               <div>
                 <label className="eyebrow text-ink-muted block mb-2.5">02 · Colorway</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {FINISHES.map((f) => {
                     const active = f.id === finish.id;
                     return (
@@ -199,13 +199,13 @@ export function ReserveDrawer({
                         key={f.id}
                         type="button"
                         onClick={() => onSelectFinish(f.id)}
-                        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer ${
                           active
                             ? "border-ink bg-ground"
                             : "border-line hover:border-line-strong"
                         }`}
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="flex items-center gap-2 min-w-0">
                           <span
                             className="h-4 w-4 rounded-full border border-black/20 shrink-0"
                             style={{ backgroundColor: f.swatchCase }}

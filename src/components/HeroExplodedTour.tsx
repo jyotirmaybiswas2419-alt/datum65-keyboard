@@ -371,22 +371,22 @@ export function HeroExplodedTour({
           }`}
         >
           <div className="max-w-lg">
-            <p className="eyebrow text-accent-deep mb-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] sm:text-[11.5px]">
+            <p className="eyebrow text-accent-deep mb-1.5 sm:mb-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] sm:text-[11.5px]">
               <span>DATUM 65 · BATCH 01</span>
               <span className="hidden sm:inline text-ink-muted">/</span>
               <span className="text-ink-soft">6063-AL · C360 BRASS</span>
             </p>
-            <h1 className="font-display text-[clamp(1.95rem,4.6vw,4.1rem)] font-medium leading-[0.98] tracking-[-0.035em] text-ink">
+            <h1 className="font-display text-[clamp(1.85rem,4.5vw,4.1rem)] font-medium leading-[0.98] tracking-[-0.035em] text-ink">
               Milled to stay.
               <br />
               Built to come apart.
             </h1>
-            <p className="mt-2.5 sm:mt-3.5 max-w-md text-[13.5px] sm:text-[15px] leading-relaxed text-ink-soft">
+            <p className="mt-2 sm:mt-3.5 max-w-md text-[13.5px] sm:text-[15.5px] leading-relaxed text-ink-soft">
               An exploded-65% mechanical keyboard machined from solid billet around fourteen silicone
               gaskets, frosted polycarbonate, and serviceable hot-swap brass.
             </p>
             <div
-              className={`mt-4 sm:mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3 ${
+              className={`mt-3.5 sm:mt-5 flex flex-wrap items-center gap-2 sm:gap-3 ${
                 inHeroMode ? "pointer-events-auto" : "pointer-events-none"
               }`}
             >
@@ -394,7 +394,7 @@ export function HeroExplodedTour({
                 type="button"
                 tabIndex={inHeroMode ? 0 : -1}
                 onClick={() => scrollToProgress(0.14)}
-                className="inline-flex min-h-[42px] sm:min-h-[38px] items-center gap-2 rounded-full bg-ink px-4 sm:px-5 py-2 text-xs font-medium tracking-wide text-ground-elevated transition-all hover:bg-accent cursor-pointer"
+                className="inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-2 rounded-full bg-ink px-4 sm:px-5 py-2 text-xs font-medium tracking-wide text-ground-elevated transition-all hover:bg-accent cursor-pointer"
               >
                 <span>Disassemble in 3D</span>
                 <ArrowDown className="h-3.5 w-3.5" />
@@ -403,7 +403,7 @@ export function HeroExplodedTour({
                 type="button"
                 tabIndex={inHeroMode ? 0 : -1}
                 onClick={() => onJumpTo("finishes")}
-                className="inline-flex min-h-[42px] sm:min-h-[38px] items-center gap-2 rounded-full border border-line-strong bg-ground-elevated/70 px-3.5 sm:px-4 py-2 text-xs font-medium text-ink backdrop-blur-sm transition-colors hover:bg-ground-elevated cursor-pointer"
+                className="inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-2 rounded-full border border-line-strong bg-ground-elevated/70 px-3.5 sm:px-4 py-2 text-xs font-medium text-ink backdrop-blur-sm transition-colors hover:bg-ground-elevated cursor-pointer"
               >
                 <span
                   className="h-2.5 w-2.5 rounded-full border border-black/15 shrink-0"
@@ -416,7 +416,7 @@ export function HeroExplodedTour({
                 type="button"
                 tabIndex={inHeroMode ? 0 : -1}
                 onClick={onOpenReserve}
-                className="inline-flex min-h-[38px] items-center gap-1.5 px-2.5 py-2 text-xs font-mono uppercase tracking-[0.14em] text-ink-soft transition-colors hover:text-accent cursor-pointer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 px-2 py-1.5 text-xs font-mono uppercase tracking-[0.14em] text-ink-soft transition-colors hover:text-accent cursor-pointer"
               >
                 <span>From ${FINISHES[0].basePriceUsd - 45}</span>
               </button>
@@ -424,11 +424,11 @@ export function HeroExplodedTour({
 
             {/* Inline Quick Colorway Switcher right on Hero */}
             <div
-              className={`mt-3.5 flex items-center gap-2 ${
+              className={`mt-2.5 sm:mt-3.5 flex items-center gap-2 ${
                 inHeroMode ? "pointer-events-auto" : "pointer-events-none"
               }`}
             >
-              <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-muted mr-1">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted mr-0.5">
                 Finish
               </span>
               {FINISHES.map((item) => {
@@ -445,7 +445,7 @@ export function HeroExplodedTour({
                     className={`group relative h-6 w-6 rounded-full border transition-all duration-200 cursor-pointer flex items-center justify-center ${
                       active
                         ? "border-ink scale-110 shadow-[0_0_0_2px_rgba(22,23,26,0.12)]"
-                        : "border-black/20 opacity-80 hover:opacity-100 hover:scale-105"
+                        : "border-black/20 opacity-85 hover:opacity-100 hover:scale-105"
                     }`}
                     style={{ backgroundColor: item.swatchCase }}
                   >
@@ -463,28 +463,28 @@ export function HeroExplodedTour({
         {/* Hero Bottom Telemetry Strip & Scroll Prompt */}
         <div
           aria-hidden={!inHeroMode}
-          className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto flex max-w-[1440px] items-end justify-between px-5 pb-5 sm:px-8 sm:pb-7 lg:px-12 transition-all duration-400 ${
-            inHeroMode ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-3"
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto flex max-w-[1440px] items-end justify-between px-5 pb-5 sm:px-8 sm:pb-7 lg:px-12 transition-[opacity,transform] duration-400 ${
+            inHeroMode ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
           }`}
         >
           <div className="hidden sm:flex items-center gap-6 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">
             <div>
-              <span className="text-ink-muted block text-[9px]">Layout</span>
+              <span className="text-ink-muted block text-[10px]">Layout</span>
               <span className="text-ink tabular-nums">65% · 68 Keys</span>
             </div>
             <div className="h-5 w-px bg-line-strong" />
             <div>
-              <span className="text-ink-muted block text-[9px]">Incline</span>
+              <span className="text-ink-muted block text-[10px]">Incline</span>
               <span className="text-ink tabular-nums">6.5° Wedge</span>
             </div>
             <div className="h-5 w-px bg-line-strong" />
             <div>
-              <span className="text-ink-muted block text-[9px]">Isolation</span>
+              <span className="text-ink-muted block text-[10px]">Isolation</span>
               <span className="text-ink tabular-nums">14 Silicone Gaskets</span>
             </div>
             <div className="h-5 w-px bg-line-strong" />
             <div>
-              <span className="text-ink-muted block text-[9px]">Weight</span>
+              <span className="text-ink-muted block text-[10px]">Weight</span>
               <span className="text-ink tabular-nums">1.72 kg Billet</span>
             </div>
           </div>
@@ -498,7 +498,7 @@ export function HeroExplodedTour({
         {/* Desktop Top-Left Borderless CAD Indicator & Quick Explode Trigger */}
         <div
           aria-hidden={!showDisassembly}
-          className={`pointer-events-none absolute left-8 xl:left-12 top-20 z-20 hidden lg:flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.15em] text-ink-soft transition-opacity duration-200 ${
+          className={`pointer-events-none absolute inset-x-0 top-20 z-20 mx-auto hidden max-w-[1440px] px-5 sm:px-8 lg:flex lg:px-12 items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft transition-opacity duration-300 ${
             showDisassembly ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -526,22 +526,22 @@ export function HeroExplodedTour({
         {/* Desktop Bottom-Left Borderless Telemetry Readout */}
         <div
           aria-hidden={!showDisassembly}
-          className={`pointer-events-none absolute left-8 xl:left-12 bottom-7 z-20 hidden lg:flex items-center gap-5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft transition-opacity duration-200 ${
+          className={`pointer-events-none absolute inset-x-0 bottom-7 z-20 mx-auto hidden max-w-[1440px] px-5 sm:px-8 lg:flex lg:px-12 items-center gap-6 font-mono text-[11.5px] uppercase tracking-[0.13em] text-ink-soft transition-opacity duration-300 ${
             showDisassembly ? "opacity-100" : "opacity-0"
           }`}
         >
           <div>
-            <span className="text-ink-muted block text-[9px]">Separation</span>
+            <span className="text-ink-muted block text-[10px]">Separation</span>
             <span className="text-ink tabular-nums">{Math.round(progress * 100)}%</span>
           </div>
           <div className="h-5 w-px bg-line-strong" />
           <div>
-            <span className="text-ink-muted block text-[9px]">Deck Z</span>
+            <span className="text-ink-muted block text-[10px]">Deck Z</span>
             <span className="text-ink tabular-nums">{displayLayer.zDeckMm}</span>
           </div>
           <div className="h-5 w-px bg-line-strong" />
           <div>
-            <span className="text-ink-muted block text-[9px]">Section</span>
+            <span className="text-ink-muted block text-[10px]">Section</span>
             <span className="text-ink tabular-nums">{displayLayer.thicknessMm}</span>
           </div>
         </div>
@@ -550,7 +550,7 @@ export function HeroExplodedTour({
         <aside
           aria-label="Exploded keyboard layers"
           aria-hidden={!showDisassembly}
-          className={`pointer-events-none absolute right-6 xl:right-12 top-16 bottom-6 z-20 hidden lg:flex w-[370px] xl:w-[430px] flex-col justify-center transition-opacity duration-200 ${
+          className={`pointer-events-none absolute right-6 xl:right-12 top-16 bottom-6 z-20 hidden lg:flex w-[370px] xl:w-[430px] flex-col justify-center transition-opacity duration-300 ${
             showDisassembly ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -577,7 +577,7 @@ export function HeroExplodedTour({
                     ref={(el) => {
                       desktopBadgeRefs.current[idx] = el;
                     }}
-                    className={`mt-0.5 inline-flex h-7 w-7 xl:h-8 xl:w-8 shrink-0 items-center justify-center rounded-full border font-mono text-[10.5px] xl:text-[11px] tabular-nums transition-all duration-200 ${
+                    className={`mt-0.5 inline-flex h-7 w-7 xl:h-8 xl:w-8 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] tabular-nums transition-all duration-200 ${
                       isActive
                         ? "border-accent bg-accent text-ground-elevated shadow-[0_0_0_4px_rgba(200,75,34,0.16)]"
                         : "border-ink/40 bg-ground text-ink group-hover:border-ink"
@@ -589,20 +589,20 @@ export function HeroExplodedTour({
                   <div className="min-w-0 flex-1 pt-0.5">
                     <div className="flex items-baseline justify-between gap-2">
                       <span
-                        className={`font-display text-[15px] xl:text-[17px] font-medium leading-tight tracking-[-0.02em] transition-colors ${
+                        className={`font-display text-[15.5px] xl:text-[17px] font-medium leading-tight tracking-[-0.02em] transition-colors ${
                           isActive ? "text-ink" : "text-ink/85 group-hover:text-ink"
                         }`}
                       >
                         {layer.title}
                       </span>
                       {isActive && (
-                        <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-accent-deep tabular-nums whitespace-nowrap shrink-0">
+                        <span className="font-mono text-[10.5px] uppercase tracking-[0.11em] text-accent-deep tabular-nums whitespace-nowrap shrink-0">
                           {layer.thicknessMm}
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-0.5 text-[12px] xl:text-[12.5px] leading-snug text-ink-soft">
+                    <p className="mt-0.5 text-[12.5px] xl:text-[13px] leading-snug text-ink-soft">
                       {layer.shortSpec}
                     </p>
 
@@ -613,10 +613,10 @@ export function HeroExplodedTour({
                     >
                       <div className="overflow-hidden">
                         <div className="mt-1.5 space-y-1">
-                          <p className="text-[12.5px] leading-relaxed text-ink-soft">
+                          <p className="text-[13px] leading-relaxed text-ink-soft">
                             {layer.sentence}
                           </p>
-                          <p className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-accent-deep">
+                          <p className="font-mono text-[10.5px] uppercase tracking-[0.11em] text-accent-deep">
                             {layer.specBadge}
                           </p>
                         </div>
@@ -629,21 +629,21 @@ export function HeroExplodedTour({
           </div>
         </aside>
 
-        {/* Mobile & Portrait Tablet Borderless Active-Layer Callout (with Live 3D Leader Line) */}
+        {/* Mobile & Portrait Tablet Borderless Active-Layer Callout (with Live 3D Leader Line & Smooth Layer Reveal) */}
         <div
           aria-hidden={!showDisassembly}
-          className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 lg:hidden bg-gradient-to-t from-ground via-ground/88 to-transparent px-5 pt-10 pb-5 sm:px-8 sm:pb-8 transition-opacity duration-200 ${
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 lg:hidden bg-gradient-to-t from-ground via-ground/92 to-transparent px-5 pt-10 pb-5 sm:px-8 sm:pb-8 transition-opacity duration-300 ${
             showDisassembly ? "opacity-100" : "opacity-0"
           }`}
         >
           <div className="mx-auto max-w-xl">
             <div className="flex items-start justify-between gap-3.5">
-              <div className="min-w-0 flex-1">
+              <div key={displayLayer.id} className="min-w-0 flex-1 animate-layer-reveal">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                  <span className="eyebrow text-accent-deep tabular-nums text-[10px]">
+                  <span className="eyebrow text-accent-deep tabular-nums text-[10.5px]">
                     {displayLayer.indexLabel} / 08 · {displayLayer.title}
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted tabular-nums whitespace-nowrap">
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-muted tabular-nums whitespace-nowrap">
                     {displayLayer.thicknessMm}
                   </span>
                 </div>
@@ -651,27 +651,48 @@ export function HeroExplodedTour({
                 <h2 className="mt-1 font-display text-xl sm:text-2xl font-medium leading-[1.12] tracking-[-0.025em] text-ink">
                   {displayLayer.headline}
                 </h2>
-                <p className="mt-1 text-[13px] sm:text-sm leading-relaxed text-ink-soft">
+                <p className="mt-1.5 text-[13.5px] sm:text-sm leading-relaxed text-ink-soft">
                   {displayLayer.sentence}
                 </p>
               </div>
 
               <span
                 ref={mobileBadgeRef}
-                className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-accent bg-accent font-mono text-[11px] font-medium text-ground-elevated tabular-nums shadow-[0_0_0_4px_rgba(200,75,34,0.14)]"
+                className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-accent bg-accent font-mono text-[11px] font-medium text-ground-elevated tabular-nums shadow-[0_0_0_4px_rgba(200,75,34,0.14)] transition-transform duration-300"
               >
                 {displayLayer.indexLabel}
               </span>
             </div>
 
+            {/* 8-Layer Step Indicator + Smooth Prev/Next Controls */}
             <div
               className={`mt-3 flex items-center justify-between gap-3 border-t border-line pt-2.5 ${
                 showDisassembly ? "pointer-events-auto" : "pointer-events-none"
               }`}
             >
-              <span className="font-mono text-[9.5px] sm:text-[10px] uppercase leading-snug tracking-[0.1em] text-ink-muted">
-                {displayLayer.specBadge}
-              </span>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex items-center gap-1.5">
+                  {EXPLODED_LAYERS.map((l, idx) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      aria-label={`Jump to ${l.title}`}
+                      tabIndex={showDisassembly ? 0 : -1}
+                      onClick={() => scrollToProgress(l.focusProgress)}
+                      className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                        idx === displayLayerIdx
+                          ? "w-5 bg-accent"
+                          : idx < displayLayerIdx
+                          ? "w-2 bg-ink/45"
+                          : "w-1.5 bg-ink/20"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="block font-mono text-[10px] uppercase leading-snug tracking-[0.1em] text-ink-muted">
+                  {displayLayer.specBadge}
+                </span>
+              </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
@@ -679,7 +700,7 @@ export function HeroExplodedTour({
                   aria-label="Previous disassembly layer"
                   tabIndex={showDisassembly ? 0 : -1}
                   onClick={() => stepLayer(-1)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-strong text-ink transition-colors active:bg-ink active:text-ground cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-strong text-ink transition-all duration-150 active:scale-95 active:bg-ink active:text-ground cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -689,7 +710,7 @@ export function HeroExplodedTour({
                   tabIndex={showDisassembly ? 0 : -1}
                   disabled={displayLayerIdx >= EXPLODED_LAYERS.length - 1}
                   onClick={() => stepLayer(1)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-strong text-ink disabled:opacity-35 transition-colors active:bg-ink active:text-ground cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-strong text-ink disabled:opacity-35 transition-all duration-150 active:scale-95 active:bg-ink active:text-ground cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
