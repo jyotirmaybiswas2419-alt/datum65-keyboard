@@ -48,7 +48,7 @@ export function AnatomySpecsSection() {
               width={2560}
               height={1440}
               loading="eager"
-              className="h-full w-full object-cover object-[78%_50%] sm:object-center"
+              className="h-full w-full object-cover object-center"
             />
             <div
               aria-hidden="true"
