@@ -874,11 +874,11 @@ export class KeyboardStageController {
 
       const midPull = isPortrait ? Math.max(compactPull * 0.84, 1.32) : compactPull * 1.12;
       const posMid = new THREE.Vector3(-0.47 * midPull, 0.34 * midPull, 0.62 * midPull);
-      const tgtMid = new THREE.Vector3(0, isPortrait ? 0.085 : 0.052, 0);
+      const tgtMid = new THREE.Vector3(0, isPortrait ? -0.02 : 0.052, 0);
 
       const endPull = isPortrait ? Math.max(compactPull * 0.88, 1.38) : compactPull * 1.18;
       const posEnd = new THREE.Vector3(-0.56 * endPull, 0.42 * endPull, 0.78 * endPull);
-      const tgtEnd = new THREE.Vector3(0, isPortrait ? 0.088 : 0.048, 0);
+      const tgtEnd = new THREE.Vector3(0, isPortrait ? -0.025 : 0.048, 0);
 
       if (p < 0.5) {
         const k = THREE.MathUtils.smoothstep(p, 0, 0.5);
