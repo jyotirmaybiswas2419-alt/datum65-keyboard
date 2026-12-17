@@ -19,6 +19,7 @@ import { AcousticSoundLab } from "./AcousticSoundLab";
 import { FinishStudioSection } from "./FinishStudioSection";
 import { AnatomySpecsSection } from "./AnatomySpecsSection";
 import { FeelSection } from "./FeelSection";
+import { ColorwaysSection } from "./ColorwaysSection";
 import { ReserveSection } from "./ReserveSection";
 import { ReserveDrawer } from "./ReserveDrawer";
 import { Footer } from "./Footer";
@@ -146,6 +147,7 @@ export function DatumExperience() {
         />
         <AnatomySpecsSection />
         <FeelSection />
+        <ColorwaysSection selectedFinishId={finishId} onSelectFinish={setFinishId} />
         <ReserveSection
           finish={activeFinish}
           onOpenReserve={() => setReserveOpen(true)}
