@@ -368,7 +368,7 @@ export function HeroExplodedTour({
         {/* Upper-Left Swiss Hero Typography & Minimalist Controls */}
         <div
           aria-hidden={!inHeroMode}
-          className={`pointer-events-none absolute inset-x-0 top-0 z-20 mx-auto max-w-[1440px] px-5 pt-20 sm:px-8 sm:pt-24 xl:px-12 xl:pt-28 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`pointer-events-none absolute inset-x-0 top-0 z-20 mx-auto max-w-[1440px] px-5 pt-[4.5rem] sm:px-8 sm:pt-24 xl:px-12 xl:pt-28 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             inHeroMode && heroEntered
               ? "opacity-100 translate-y-0"
               : inHeroMode
@@ -377,20 +377,20 @@ export function HeroExplodedTour({
           }`}
         >
           <div className="max-w-[350px] sm:max-w-[410px] xl:max-w-[470px]">
-            <p className="mb-2 sm:mb-2.5 font-mono text-[10.5px] uppercase tracking-[0.2em] text-ink-soft">
+            <p className="mb-1.5 sm:mb-2.5 font-mono text-[10.5px] uppercase tracking-[0.2em] text-ink-soft">
               DATUM 65 · MILLED 65%
             </p>
             <h1 className="font-display text-[clamp(1.75rem,3.6vw,3.9rem)] font-medium leading-[0.98] tracking-[-0.04em] text-ink">
               <span className="block whitespace-nowrap">Milled to stay.</span>
               <span className="block whitespace-nowrap">Built to come apart.</span>
             </h1>
-            <p className="mt-3 sm:mt-3.5 max-w-[34ch] text-[13.5px] sm:text-[14.5px] xl:text-[15px] leading-[1.56] text-ink-soft">
+            <p className="mt-2.5 sm:mt-3.5 max-w-[34ch] text-[13px] sm:text-[14.5px] xl:text-[15px] leading-[1.54] text-ink-soft">
               Solid 6063 billet machined around fourteen gaskets, frosted polycarbonate, and
               hot-swap brass.
             </p>
 
             <div
-              className={`mt-4 sm:mt-5 xl:mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 ${
+              className={`mt-3.5 sm:mt-5 xl:mt-6 flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 ${
                 inHeroMode ? "pointer-events-auto" : "pointer-events-none"
               }`}
             >
@@ -398,7 +398,7 @@ export function HeroExplodedTour({
                 type="button"
                 tabIndex={inHeroMode ? 0 : -1}
                 onClick={() => scrollToProgress(0.14)}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ink px-5 sm:px-6 py-2.5 text-xs font-medium tracking-[0.02em] text-ground transition-[background-color,transform] duration-200 hover:bg-accent active:scale-[0.97] cursor-pointer whitespace-nowrap"
+                className="inline-flex min-h-[42px] sm:min-h-[44px] items-center gap-1.5 sm:gap-2 rounded-full bg-ink px-4 sm:px-6 py-2 sm:py-2.5 text-[11.5px] sm:text-xs font-medium tracking-[0.02em] text-ground transition-[background-color,transform] duration-200 hover:bg-accent active:scale-[0.97] cursor-pointer whitespace-nowrap"
               >
                 <span>Disassemble in 3D</span>
                 <ArrowDown className="h-3.5 w-3.5 shrink-0" />
@@ -408,7 +408,7 @@ export function HeroExplodedTour({
                 type="button"
                 tabIndex={inHeroMode ? 0 : -1}
                 onClick={onOpenReserve}
-                className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[6px] transition-colors hover:text-accent hover:decoration-accent cursor-pointer whitespace-nowrap"
+                className="inline-flex min-h-[42px] sm:min-h-[44px] items-center gap-1 text-[11.5px] sm:text-xs font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[6px] transition-colors hover:text-accent hover:decoration-accent cursor-pointer whitespace-nowrap"
               >
                 <span>Reserve · From {formatInr(getBarebonesPriceInr(finish))}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
@@ -417,7 +417,7 @@ export function HeroExplodedTour({
 
             {/* Minimal Inline Anodized Finish Switcher */}
             <div
-              className={`mt-5 sm:mt-7 flex max-w-[310px] items-center justify-between gap-4 border-t border-line/70 pt-3.5 ${
+              className={`mt-4 sm:mt-7 flex max-w-[310px] items-center justify-between gap-4 border-t border-line/70 pt-3 sm:pt-3.5 ${
                 inHeroMode ? "pointer-events-auto" : "pointer-events-none"
               }`}
             >

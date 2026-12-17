@@ -610,7 +610,7 @@ export class KeyboardStageController {
       return { pos: basePos, target, fov: p.fov };
     }
 
-    const rawPull = 1.32 / Math.max(0.45, aspect);
+    const rawPull = 1.44 / Math.max(0.45, aspect);
     const cap = presetId === "exploded" ? 1.48 : presetId === "usbc" ? 1.4 : 2.15;
     const pull = Math.max(1.0, Math.min(cap, rawPull));
     const offset = basePos.clone().sub(target).multiplyScalar(pull);
@@ -870,7 +870,7 @@ export class KeyboardStageController {
     } else {
       const compactPull = isPortrait ? pull : 1.08;
       const pos0 = new THREE.Vector3(-0.31 * compactPull, 0.24 * compactPull, 0.43 * compactPull);
-      const tgt0 = new THREE.Vector3(isPortrait ? 0 : -0.045, isPortrait ? 0.068 : 0.048, 0.01);
+      const tgt0 = new THREE.Vector3(isPortrait ? 0 : -0.045, isPortrait ? 0.052 : 0.048, 0.01);
 
       const midPull = isPortrait ? Math.max(compactPull * 0.94, 1.48) : compactPull * 1.12;
       const posMid = new THREE.Vector3(-0.47 * midPull, 0.34 * midPull, 0.62 * midPull);
