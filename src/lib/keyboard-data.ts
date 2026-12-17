@@ -23,6 +23,8 @@ export interface MacroShot {
   id: string;
   index: string;
   src: string;
+  width: number;
+  height: number;
   tag: string;
   title: string;
   caption: string;
@@ -240,70 +242,56 @@ export const EXPLODED_LAYERS: LayerSpec[] = [
 
 export const MACRO_SHOTS: MacroShot[] = [
   {
-    id: "keycap-macro",
+    id: "anodized-block",
     index: "01",
     src: "/renders/05_keycap_macro.webp",
-    tag: "Double-Shot Polymer",
-    title: "Tactile Pebble & Crisp Inlay",
+    width: 3840,
+    height: 2160,
+    tag: "6063 Enclosure",
+    title: "One anodized block",
     caption:
-      "Cherry-profile spherical top dish captured at f/9.5: distinct matte ivory PBT pebble grain around smooth recessed charcoal legends.",
+      "Milled from a solid billet of 6063 aluminum, bead-blasted and hard-anodized. The only seam on the whole keyboard is the line where light catches its chamfered edge.",
     aspect: "wide",
+    callout: "6063-T6 Billet · Bead-Blasted Anodized",
+  },
+  {
+    id: "molded-legends",
+    index: "02",
+    src: "/renders/12_keycaps_macro_portrait.webp",
+    width: 1600,
+    height: 2000,
+    tag: "Double-Shot PBT",
+    title: "Legends molded in",
+    caption:
+      "Double-shot PBT. The letters are a second piece of polymer fused through the cap, not paint on top, so they stay crisp long after the laptop under them is gone.",
+    aspect: "tall",
     callout: "1.45 mm Hollow Skirt · R1–R5 Profile",
   },
   {
-    id: "switch-macro",
-    index: "02",
-    src: "/renders/06_switch_macro.webp",
-    tag: "Linear Actuation",
-    title: "Clear Polycarbonate & Gold Coil",
-    caption:
-      "Smoky polycarbonate upper housing reveals the 10-turn gold helical spring, brass leaf contacts, and self-lubricating terracotta POM stem.",
-    aspect: "square",
-    callout: "45 g Operating · 5-Pin PCB Mount",
-  },
-  {
-    id: "pcb-macro",
+    id: "hotswap-switch",
     index: "03",
-    src: "/renders/07_pcb_detail.webp",
-    tag: "SMT Architecture",
-    title: "ENIG Traces & STM32 Matrix",
+    src: "/renders/13_switch_hotswap_macro.webp",
+    width: 2000,
+    height: 2000,
+    tag: "Hot-Swap Core",
+    title: "Hot-swap, by hand",
     caption:
-      "Matte black solder mask contrasts micro-routed copper traces, QFN-48 microcontroller leads, SOD-123 diodes, and gold stabilizer bars.",
+      "Factory-lubed linears drop into gold sockets with your fingers. No soldering iron, no downtime. Change how the whole board feels in an afternoon.",
     aspect: "square",
-    callout: "1.6 mm FR4 · QMK / VIA Firmware",
+    callout: "45 g Linear · ENIG Gold Sockets",
   },
   {
-    id: "usbc-macro",
+    id: "mass-and-usbc",
     index: "04",
     src: "/renders/11_rear_usbc_detail.webp",
+    width: 3840,
+    height: 2160,
     tag: "Case Machining",
-    title: "Stepped Recessed USB-C Well",
+    title: "1.72 kg of intent",
     caption:
-      "Two-stage CNC aperture steps cleanly from a beveled outer cable pocket into a 10.0 × 4.2 mm through-slot framing the stainless steel port.",
+      "A USB-C port machined straight into the case wall, and enough mass in the billet and brass bar that it never once slides while you type.",
     aspect: "wide",
-    callout: "Mid-Mount Connector · 304 Stainless Shell",
-  },
-  {
-    id: "side-profile",
-    index: "05",
-    src: "/renders/03_side_profile.webp",
-    tag: "Ergonomic Geometry",
-    title: "6.5° Integrated Wedge",
-    caption:
-      "An uninterrupted parting seam runs flush along the plate midline above an understated 2.4 mm lower chamfered undercut.",
-    aspect: "wide",
-    callout: "19.2 mm Front Chin · Zero Flip Feet",
-  },
-  {
-    id: "bottom-weight",
-    index: "06",
-    src: "/renders/09_bottom_case.webp",
-    tag: "Mass & Damping",
-    title: "Inlaid C360 Brass Weight",
-    caption:
-      "Horizontally brushed brass bar inlaid flush with four M2 Torx fasteners and deep micro-milled DATUM · 65 specification markings.",
-    aspect: "wide",
-    callout: "222 × 42 × 5 mm Solid Brass Bar",
+    callout: "Mid-Mount USB-C · 1.72 kg Balanced",
   },
 ];
 

@@ -3,12 +3,41 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { Expand, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { MACRO_SHOTS, type MacroShot } from "@/lib/keyboard-data";
 
 interface MacroCraftSectionProps {
   onLightboxChange?: (open: boolean) => void;
 }
+
+interface EditorialRowLayout {
+  imageColClass: string;
+  textColClass: string;
+  aspectClass: string;
+}
+
+const EDITORIAL_ROW_LAYOUTS: EditorialRowLayout[] = [
+  {
+    imageColClass: "order-1 md:order-none md:row-start-1 md:col-span-6 lg:col-span-6 lg:col-start-1",
+    textColClass: "order-2 md:order-none md:row-start-1 md:col-span-5 md:col-start-8 lg:col-span-4 lg:col-start-9",
+    aspectClass: "aspect-[16/10]",
+  },
+  {
+    imageColClass: "order-1 md:order-none md:row-start-1 md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-7",
+    textColClass: "order-2 md:order-none md:row-start-1 md:col-span-5 md:col-start-1 lg:col-span-4 lg:col-start-2",
+    aspectClass: "aspect-[4/5]",
+  },
+  {
+    imageColClass: "order-1 md:order-none md:row-start-1 md:col-span-6 lg:col-span-5 lg:col-start-1",
+    textColClass: "order-2 md:order-none md:row-start-1 md:col-span-5 md:col-start-8 lg:col-span-4 lg:col-start-8",
+    aspectClass: "aspect-square",
+  },
+  {
+    imageColClass: "order-1 md:order-none md:row-start-1 md:col-span-6 md:col-start-7 lg:col-span-6 lg:col-start-6",
+    textColClass: "order-2 md:order-none md:row-start-1 md:col-span-5 md:col-start-1 lg:col-span-4 lg:col-start-2",
+    aspectClass: "aspect-[16/10]",
+  },
+];
 
 export function MacroCraftSection({ onLightboxChange }: MacroCraftSectionProps) {
   const [activeShot, setActiveShot] = useState<MacroShot | null>(null);
@@ -53,70 +82,62 @@ export function MacroCraftSection({ onLightboxChange }: MacroCraftSectionProps) 
   return (
     <section
       id="craft"
-      className="relative z-10 scroll-mt-14 border-t border-line bg-ground py-20 sm:py-32"
+      className="relative z-10 scroll-mt-14 border-t border-b border-line bg-ground py-20 sm:py-28 lg:py-36"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        {/* Header Row */}
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="eyebrow text-accent-deep">Up Close</p>
-            <h2 className="mt-2 font-display text-[clamp(2rem,3.8vw,3.35rem)] font-medium leading-[1.06] tracking-[-0.03em] text-ink">
-              The details you feel,
-              <br />
-              not the ones you notice first.
-            </h2>
-          </div>
-          <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
-            Photographed in Cycles directly from the CNC CAD geometry—matte PBT pebble grain,
-            helical gold springs, ENIG traces, and stepped rear port pocket.
-          </p>
+        {/* Left-aligned Editorial Section Header */}
+        <div className="max-w-2xl">
+          <p className="eyebrow text-[11px] text-ink-soft">Up Close</p>
+          <h2 className="mt-3 font-display text-[clamp(2rem,3.6vw,3.15rem)] font-medium leading-[1.06] tracking-[-0.03em] text-ink">
+            The parts you feel,
+            <br />
+            not the ones you see.
+          </h2>
         </div>
 
-        {/* Architectural Craft Grid */}
-        <div className="mt-12 sm:mt-14 grid grid-cols-1 gap-6 md:grid-cols-12">
-          {MACRO_SHOTS.map((shot) => {
+        {/* Alternating Split-Row Editorial Showcase */}
+        <div className="mt-14 sm:mt-20 lg:mt-24 space-y-20 sm:space-y-28 lg:space-y-36">
+          {MACRO_SHOTS.map((shot, idx) => {
+            const layout = EDITORIAL_ROW_LAYOUTS[idx % EDITORIAL_ROW_LAYOUTS.length];
             return (
               <article
                 key={shot.id}
-                className="md:col-span-6 group relative overflow-hidden rounded-2xl border border-line bg-ground-elevated transition-all duration-300 hover:border-line-strong hover:shadow-[0_24px_60px_rgba(22,23,26,0.08)]"
+                className="grid grid-cols-1 gap-7 sm:gap-10 md:grid-cols-12 md:items-center md:gap-8 lg:gap-10"
               >
-                <button
-                  type="button"
-                  onClick={(e) => openShot(shot, e.currentTarget)}
-                  className="block w-full text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-ground-sunken">
-                    <Image
-                      src={shot.src}
-                      alt={shot.title}
-                      width={2400}
-                      height={1350}
-                      loading="eager"
-                      className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.035]"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="absolute right-3.5 top-3.5 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-ink/55 text-white opacity-90 md:opacity-0 backdrop-blur-md transition-opacity duration-300 md:group-hover:opacity-100"
-                    >
-                      <Expand className="h-4 w-4" />
-                    </span>
-                  </div>
-
-                  <div className="p-5 sm:p-7">
-                    <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-                      <span className="eyebrow text-accent-deep">
-                        {shot.index} · {shot.tag}
-                      </span>
-                      <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-muted">
-                        {shot.callout}
-                      </span>
+                <div className={layout.imageColClass}>
+                  <button
+                    type="button"
+                    aria-label={`Inspect ${shot.title}`}
+                    onClick={(e) => openShot(shot, e.currentTarget)}
+                    className="group block w-full overflow-hidden rounded-[3px] bg-ground-sunken cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-ground"
+                  >
+                    <div className={`relative w-full overflow-hidden ${layout.aspectClass}`}>
+                      <Image
+                        src={shot.src}
+                        alt={shot.title}
+                        width={shot.width}
+                        height={shot.height}
+                        loading="eager"
+                        className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+                      />
                     </div>
-                    <h3 className="mt-2 font-display text-xl font-medium tracking-[-0.02em] text-ink">
-                      {shot.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-soft">{shot.caption}</p>
-                  </div>
-                </button>
+                  </button>
+                </div>
+
+                <div className={layout.textColClass}>
+                  <span
+                    aria-hidden="true"
+                    className="block font-display text-[clamp(3.25rem,5vw,4.75rem)] font-light leading-none tracking-[-0.04em] text-ink-muted tabular-nums"
+                  >
+                    {shot.index}
+                  </span>
+                  <h3 className="mt-4 font-display text-[1.35rem] sm:text-[1.5rem] font-medium leading-tight tracking-[-0.02em] text-ink">
+                    {shot.title}
+                  </h3>
+                  <p className="mt-2.5 max-w-[33ch] text-[13.5px] sm:text-sm leading-[1.6] text-ink-soft">
+                    {shot.caption}
+                  </p>
+                </div>
               </article>
             );
           })}
@@ -194,8 +215,8 @@ export function MacroCraftSection({ onLightboxChange }: MacroCraftSectionProps) 
                 <Image
                   src={activeShot.src}
                   alt={activeShot.title}
-                  width={2400}
-                  height={1350}
+                  width={activeShot.width}
+                  height={activeShot.height}
                   className="max-h-[70dvh] sm:max-h-[74dvh] w-full object-contain"
                 />
               </div>
