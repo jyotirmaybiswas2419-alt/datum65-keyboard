@@ -122,7 +122,7 @@ export function FinishStudioSection({
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(ellipse 70% 60% at 50% 54%, rgba(255,250,242,0.5) 0%, rgba(228,222,212,0) 72%)",
+                  "radial-gradient(ellipse 70% 60% at 50% 54%, rgba(229,223,213,0.26) 0%, rgba(218,211,199,0) 72%)",
               }}
             />
             <div

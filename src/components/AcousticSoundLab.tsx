@@ -150,7 +150,7 @@ export function AcousticSoundLab({ finish, soundId, onSelectSound }: AcousticSou
         buf.fill(128);
       }
 
-      ctx2d.strokeStyle = "#C84B22";
+      ctx2d.strokeStyle = "#c66a28";
       ctx2d.lineWidth = 1.8;
       ctx2d.beginPath();
       const step = w / (buf.length - 1);
@@ -195,7 +195,7 @@ export function AcousticSoundLab({ finish, soundId, onSelectSound }: AcousticSou
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 68% 55% at 50% 0%, rgba(255,248,236,0.06) 0%, rgba(16,17,20,0) 72%)",
+            "radial-gradient(ellipse 68% 55% at 50% 0%, rgba(235,231,223,0.045) 0%, rgba(26,23,18,0) 72%)",
         }}
       />
 

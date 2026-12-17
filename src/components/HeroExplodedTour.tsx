@@ -125,7 +125,7 @@ export function HeroExplodedTour({
         line.setAttribute("y1", y1.toFixed(1));
         line.setAttribute("x2", x2.toFixed(1));
         line.setAttribute("y2", y2.toFixed(1));
-        line.setAttribute("stroke", isActive ? "#c84b22" : "rgba(22, 23, 26, 0.34)");
+        line.setAttribute("stroke", isActive ? "#c66a28" : "rgba(34, 29, 25, 0.34)");
         line.setAttribute("stroke-width", isActive ? "1.35" : "1");
 
         halo.setAttribute("cx", x1.toFixed(1));
@@ -133,17 +133,17 @@ export function HeroExplodedTour({
         halo.setAttribute("r", isActive ? "9" : "6");
         halo.setAttribute(
           "fill",
-          isActive ? "rgba(200, 75, 34, 0.16)" : "rgba(22, 23, 26, 0.06)"
+          isActive ? "rgba(198, 106, 40, 0.16)" : "rgba(34, 29, 25, 0.06)"
         );
         halo.setAttribute(
           "stroke",
-          isActive ? "rgba(200, 75, 34, 0.55)" : "rgba(22, 23, 26, 0.28)"
+          isActive ? "rgba(198, 106, 40, 0.55)" : "rgba(34, 29, 25, 0.28)"
         );
 
         dot.setAttribute("cx", x1.toFixed(1));
         dot.setAttribute("cy", y1.toFixed(1));
         dot.setAttribute("r", isActive ? "3.4" : "2.3");
-        dot.setAttribute("fill", isActive ? "#c84b22" : "#3a3834");
+        dot.setAttribute("fill", isActive ? "#c66a28" : "#443d37");
 
         g.setAttribute("opacity", isActive ? "1" : "0.82");
       } else if (!isDesktopSide && mobileBadgeRect && isActive) {
@@ -159,19 +159,19 @@ export function HeroExplodedTour({
         line.setAttribute("y1", y1.toFixed(1));
         line.setAttribute("x2", x2.toFixed(1));
         line.setAttribute("y2", y2.toFixed(1));
-        line.setAttribute("stroke", "#c84b22");
+        line.setAttribute("stroke", "#c66a28");
         line.setAttribute("stroke-width", "1.3");
 
         halo.setAttribute("cx", x1.toFixed(1));
         halo.setAttribute("cy", y1.toFixed(1));
         halo.setAttribute("r", "8.5");
-        halo.setAttribute("fill", "rgba(200, 75, 34, 0.16)");
-        halo.setAttribute("stroke", "rgba(200, 75, 34, 0.55)");
+        halo.setAttribute("fill", "rgba(198, 106, 40, 0.16)");
+        halo.setAttribute("stroke", "rgba(198, 106, 40, 0.55)");
 
         dot.setAttribute("cx", x1.toFixed(1));
         dot.setAttribute("cy", y1.toFixed(1));
         dot.setAttribute("r", "3.2");
-        dot.setAttribute("fill", "#c84b22");
+        dot.setAttribute("fill", "#c66a28");
 
         g.setAttribute("opacity", "1");
       } else {
@@ -317,7 +317,7 @@ export function HeroExplodedTour({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 75% 65% at 50% 54%, rgba(255,250,242,0.52) 0%, rgba(217,210,199,0) 70%)",
+              "radial-gradient(ellipse 75% 65% at 50% 54%, rgba(224,218,207,0.28) 0%, rgba(211,204,192,0) 70%)",
           }}
         />
 
