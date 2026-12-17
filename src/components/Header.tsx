@@ -94,10 +94,10 @@ export function Header({ priceLabel, onJumpTo, onOpenReserve }: HeaderProps) {
               setMenuOpen(false);
               onOpenReserve();
             }}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-ink px-3.5 sm:px-4 py-1.5 text-xs font-medium text-ground-elevated transition-colors hover:bg-accent cursor-pointer whitespace-nowrap"
+            className="inline-flex min-h-[32px] sm:min-h-[38px] items-center gap-1 sm:gap-1.5 rounded-full bg-ink px-3 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-xs font-medium text-ground-elevated transition-colors hover:bg-accent cursor-pointer whitespace-nowrap"
           >
             <span>Reserve · {priceLabel}</span>
-            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+            <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
           </button>
 
           <button

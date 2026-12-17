@@ -82,27 +82,27 @@ export function MacroCraftSection({ onLightboxChange }: MacroCraftSectionProps) 
   return (
     <section
       id="craft"
-      className="relative z-10 scroll-mt-14 border-t border-b border-line bg-ground py-[clamp(6rem,14vh,11rem)]"
+      className="relative z-10 scroll-mt-14 border-t border-b border-line bg-ground py-14 sm:py-[clamp(6rem,14vh,11rem)]"
     >
-      <div className="mx-auto w-[min(100%-clamp(2.5rem,8.4vw,9rem),90rem)]">
+      <div className="mx-auto w-[min(100%-clamp(2rem,8.4vw,9rem),90rem)]">
         {/* Left-aligned Editorial Section Header */}
-        <header className="mb-[clamp(4rem,10vh,7rem)] max-w-[46rem]">
-          <p className="mb-5 font-display text-[0.78rem] font-medium uppercase leading-[1.6] tracking-[0.2em] text-ink-soft">
+        <header className="mb-10 sm:mb-[clamp(4rem,10vh,7rem)] max-w-[46rem]">
+          <p className="mb-3 sm:mb-5 font-display text-[11px] sm:text-[0.78rem] font-medium uppercase leading-[1.6] tracking-[0.2em] text-ink-soft">
             Up close
           </p>
-          <h2 className="max-w-[16ch] font-display text-[clamp(2rem,4.4vw,3.6rem)] font-medium leading-[1.02] tracking-[-0.04em] text-ink text-balance">
+          <h2 className="max-w-[16ch] font-display text-[clamp(1.65rem,4.4vw,3.6rem)] font-medium leading-[1.04] tracking-[-0.04em] text-ink text-balance">
             The parts you feel, not the ones you see.
           </h2>
         </header>
 
         {/* Alternating Split-Row Editorial Showcase */}
-        <div className="flex flex-col gap-[clamp(4.5rem,12vh,9rem)]">
+        <div className="flex flex-col gap-12 sm:gap-[clamp(4.5rem,12vh,9rem)]">
           {MACRO_SHOTS.map((shot, idx) => {
             const layout = EDITORIAL_ROW_LAYOUTS[idx % EDITORIAL_ROW_LAYOUTS.length];
             return (
               <article
                 key={shot.id}
-                className="grid grid-cols-1 items-center gap-x-8 gap-y-8 md:grid-cols-12"
+                className="grid grid-cols-1 items-center gap-x-8 gap-y-5 sm:gap-y-8 md:grid-cols-12"
               >
                 <div className={layout.imageColClass}>
                   <button
@@ -111,7 +111,7 @@ export function MacroCraftSection({ onLightboxChange }: MacroCraftSectionProps) 
                     onClick={(e) => openShot(shot, e.currentTarget)}
                     className="group block w-full overflow-hidden rounded-[3px] bg-ground-sunken cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-ground"
                   >
-                    <div className={`relative w-full overflow-hidden ${layout.aspectClass}`}>
+                    <div className={`relative w-full max-h-[210px] sm:max-h-none overflow-hidden ${layout.aspectClass}`}>
                       <Image
                         src={shot.src}
                         alt={shot.title}

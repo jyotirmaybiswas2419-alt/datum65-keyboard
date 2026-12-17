@@ -84,20 +84,20 @@ export function AnatomySpecsSection() {
           {ANATOMY_SPECS.map((item) => (
             <div
               key={item.index}
-              className="grid grid-cols-[2.25rem_1fr_auto] items-baseline gap-x-4 border-b border-line py-6"
+              className="grid grid-cols-[1.75rem_1fr_auto] sm:grid-cols-[2.25rem_1fr_auto] items-baseline gap-x-3 sm:gap-x-4 border-b border-line py-4 sm:py-6"
             >
-              <span className="font-display text-sm tabular-nums text-ink-muted">
+              <span className="font-display text-xs sm:text-sm tabular-nums text-ink-muted">
                 {item.index}
               </span>
               <div>
-                <p className="font-display text-[clamp(1.3rem,2.2vw,1.65rem)] font-medium tracking-[-0.03em] text-ink">
+                <p className="font-display text-[1.05rem] sm:text-[clamp(1.3rem,2.2vw,1.65rem)] font-medium tracking-[-0.03em] text-ink">
                   {item.headline}
                 </p>
-                <p className="mt-1 text-[0.88rem] leading-snug text-ink-soft">
+                <p className="mt-0.5 sm:mt-1 text-xs sm:text-[0.88rem] leading-snug text-ink-soft">
                   {item.detail}
                 </p>
               </div>
-              <span className="text-[0.72rem] uppercase tracking-[0.14em] text-ink-muted">
+              <span className="text-[10px] sm:text-[0.72rem] uppercase tracking-[0.12em] sm:tracking-[0.14em] text-ink-muted">
                 {item.category}
               </span>
             </div>
