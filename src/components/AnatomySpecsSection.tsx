@@ -41,42 +41,35 @@ export function AnatomySpecsSection() {
 
         {/* Full-Width Exploded Architectural Plate with Layer Labels */}
         <figure className="mb-[clamp(3.5rem,8vh,6rem)]">
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[3px] bg-ground-sunken">
+          <div className="relative aspect-[4/3] sm:aspect-[16/9] w-full overflow-hidden rounded-[4px] bg-ground-sunken">
             <Image
               src="/renders/14_anatomy_exploded_wide.webp"
               alt="DATUM 65 eight-layer exploded disassembly: keycaps, switches, top case, plate and gaskets, Poron and IXPE dampening, PCB, case foam, and aluminium case"
               width={2560}
               height={1440}
               loading="eager"
-              className="h-full w-full object-cover object-center"
+              className="h-full w-full object-cover object-left sm:object-center"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 hidden sm:block"
+              className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(270deg, rgba(42, 36, 28, 0.24) 0%, rgba(42, 36, 28, 0.08) 28%, transparent 45%)",
+                  "linear-gradient(270deg, rgba(42, 36, 28, 0.34) 0%, rgba(42, 36, 28, 0.14) 32%, transparent 50%)",
               }}
             />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden sm:block">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
               {EXPLODED_CALLOUTS.map((item) => (
                 <span
                   key={item.label}
                   style={{ top: `${item.topPct}%` }}
-                  className="absolute left-[69%] -translate-y-1/2 font-display text-[clamp(0.68rem,1.25vw,1.15rem)] font-medium uppercase leading-none tracking-[0.04em] text-[#f4efe7]/90 whitespace-nowrap"
+                  className="absolute left-[65%] sm:left-[69%] -translate-y-1/2 font-display text-[9px] sm:text-[clamp(0.68rem,1.25vw,1.15rem)] font-medium uppercase leading-none tracking-[0.04em] text-[#f4efe7]/95 whitespace-nowrap"
                 >
                   {item.label}
                 </span>
               ))}
             </div>
           </div>
-          <figcaption className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft sm:hidden">
-            {EXPLODED_CALLOUTS.map((item, idx) => (
-              <span key={item.label}>
-                0{idx + 1} {item.label}
-              </span>
-            ))}
-          </figcaption>
         </figure>
 
         {/* 2-Column Numbered Specification Grid */}
