@@ -75,7 +75,7 @@ export function Footer({ onJumpTo }: FooterProps) {
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <span>DATUM 65 · Batch 01 · Engineered Hardware Showcase</span>
             <span className="hidden sm:inline text-ink-on-dark-soft/45">·</span>
-            <span className="font-medium text-ink-on-dark">Crafted by Jyotirmay Biswas</span>
+            <span className="font-medium text-ink-on-dark">Created by Jyotirmay Biswas</span>
           </div>
           <span className="font-mono text-[11px]">326.0 × 116.8 mm · 1.72 kg · Rev 1.2</span>
         </div>
