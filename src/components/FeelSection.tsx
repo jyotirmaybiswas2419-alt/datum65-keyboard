@@ -15,7 +15,7 @@ export function FeelSection() {
           width={2560}
           height={1440}
           loading="eager"
-          className="h-full w-full object-cover object-center opacity-[0.65]"
+          className="h-full w-full object-cover object-center opacity-[0.82] contrast-[1.04]"
         />
       </div>
 
@@ -25,7 +25,7 @@ export function FeelSection() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(90deg, rgba(26, 23, 18, 0.94) 0%, rgba(26, 23, 18, 0.72) 30%, rgba(26, 23, 18, 0.20) 58%, transparent 78%), linear-gradient(0deg, rgba(26, 23, 18, 0.50) 0%, transparent 34%)",
+            "linear-gradient(90deg, rgba(20, 17, 13, 0.80) 0%, rgba(20, 17, 13, 0.48) 32%, rgba(20, 17, 13, 0.12) 58%, transparent 80%), linear-gradient(180deg, rgba(20, 17, 13, 0.40) 0%, transparent 26%), linear-gradient(0deg, rgba(20, 17, 13, 0.45) 0%, transparent 26%)",
         }}
       />
 
