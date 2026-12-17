@@ -311,21 +311,21 @@ export function HeroExplodedTour({
       <div id="exploded" className="pointer-events-none absolute top-[12%] h-px w-px scroll-mt-14" />
 
       <div ref={stageRef} className="sticky top-0 h-[100dvh] w-full overflow-hidden">
-        {/* Subtle radial warm gallery glow behind keyboard silhouette */}
+        {/* Warm ivory-stone gallery illumination centered behind the center-right chassis */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 75% 65% at 50% 54%, rgba(224,218,207,0.28) 0%, rgba(211,204,192,0) 70%)",
+              "radial-gradient(ellipse 68% 64% at 62% 54%, rgba(236, 230, 220, 0.56) 0%, rgba(211, 204, 192, 0.14) 48%, rgba(211, 204, 192, 0) 74%), linear-gradient(180deg, rgba(226, 220, 210, 0.24) 0%, rgba(211, 204, 192, 0) 32%, rgba(201, 194, 181, 0.28) 100%)",
           }}
         />
 
-        {/* Interactive Three.js WebGL Stage with smooth opening fade & scale settle */}
+        {/* Interactive Three.js WebGL Stage with smooth opening settle */}
         <div
           ref={canvasHostRef}
           className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            webglReady ? "opacity-100 scale-100" : "opacity-0 scale-[0.982]"
+            webglReady ? "opacity-100 scale-100" : "opacity-0 scale-[0.985]"
           }`}
         />
 
@@ -365,10 +365,10 @@ export function HeroExplodedTour({
           ))}
         </svg>
 
-        {/* Top-left Hero Arrival Copy (smooth opening reveal + fades cleanly once disassembly begins) */}
+        {/* Upper-Left Swiss Hero Typography & Minimalist Controls */}
         <div
           aria-hidden={!inHeroMode}
-          className={`pointer-events-none absolute inset-x-0 top-0 z-20 mx-auto max-w-[1440px] px-5 pt-16 sm:px-8 sm:pt-24 lg:px-12 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`pointer-events-none absolute inset-x-0 top-0 z-20 mx-auto max-w-[1440px] px-5 pt-20 sm:px-8 sm:pt-24 xl:px-12 xl:pt-28 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             inHeroMode && heroEntered
               ? "opacity-100 translate-y-0"
               : inHeroMode
@@ -376,23 +376,21 @@ export function HeroExplodedTour({
               : "opacity-0 -translate-y-4"
           }`}
         >
-          <div className="max-w-lg">
-            <p className="eyebrow text-accent-deep mb-1.5 sm:mb-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] sm:text-[11.5px]">
-              <span>DATUM 65 · BATCH 01</span>
-              <span className="hidden sm:inline text-ink-muted">/</span>
-              <span className="text-ink-soft">6063-AL · C360 BRASS</span>
+          <div className="max-w-[350px] sm:max-w-[410px] xl:max-w-[470px]">
+            <p className="mb-2 sm:mb-2.5 font-mono text-[10.5px] uppercase tracking-[0.2em] text-ink-soft">
+              DATUM 65 · MILLED 65%
             </p>
-            <h1 className="font-display text-[clamp(1.85rem,4.5vw,4.1rem)] font-medium leading-[0.98] tracking-[-0.035em] text-ink">
-              Milled to stay.
-              <br />
-              Built to come apart.
+            <h1 className="font-display text-[clamp(1.75rem,3.6vw,3.9rem)] font-medium leading-[0.98] tracking-[-0.04em] text-ink">
+              <span className="block whitespace-nowrap">Milled to stay.</span>
+              <span className="block whitespace-nowrap">Built to come apart.</span>
             </h1>
-            <p className="mt-2 sm:mt-3.5 max-w-md text-[13.5px] sm:text-[15.5px] leading-relaxed text-ink-soft">
-              An exploded-65% mechanical keyboard machined from solid billet around fourteen silicone
-              gaskets, frosted polycarbonate, and serviceable hot-swap brass.
+            <p className="mt-3 sm:mt-3.5 max-w-[34ch] text-[13.5px] sm:text-[14.5px] xl:text-[15px] leading-[1.56] text-ink-soft">
+              Solid 6063 billet machined around fourteen gaskets, frosted polycarbonate, and
+              hot-swap brass.
             </p>
+
             <div
-              className={`mt-3.5 sm:mt-5 flex flex-wrap items-center gap-2 sm:gap-3 ${
+              className={`mt-4 sm:mt-5 xl:mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 ${
                 inHeroMode ? "pointer-events-auto" : "pointer-events-none"
               }`}
             >
@@ -400,102 +398,94 @@ export function HeroExplodedTour({
                 type="button"
                 tabIndex={inHeroMode ? 0 : -1}
                 onClick={() => scrollToProgress(0.14)}
-                className="inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-2 rounded-full bg-ink px-4 sm:px-5 py-2 text-xs font-medium tracking-wide text-ground-elevated transition-all hover:bg-accent cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ink px-5 sm:px-6 py-2.5 text-xs font-medium tracking-[0.02em] text-ground transition-[background-color,transform] duration-200 hover:bg-accent active:scale-[0.97] cursor-pointer whitespace-nowrap"
               >
                 <span>Disassemble in 3D</span>
-                <ArrowDown className="h-3.5 w-3.5" />
+                <ArrowDown className="h-3.5 w-3.5 shrink-0" />
               </button>
-              <button
-                type="button"
-                tabIndex={inHeroMode ? 0 : -1}
-                onClick={() => onJumpTo("finishes")}
-                className="inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-2 rounded-full border border-line-strong bg-ground-elevated/70 px-3.5 sm:px-4 py-2 text-xs font-medium text-ink backdrop-blur-sm transition-colors hover:bg-ground-elevated cursor-pointer"
-              >
-                <span
-                  className="h-2.5 w-2.5 rounded-full border border-black/15 shrink-0"
-                  style={{ backgroundColor: finish.swatchCase }}
-                />
-                <span>{finish.name}</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-ink-soft" />
-              </button>
+
               <button
                 type="button"
                 tabIndex={inHeroMode ? 0 : -1}
                 onClick={onOpenReserve}
-                className="inline-flex min-h-[38px] items-center gap-1.5 px-2 py-1.5 text-xs font-mono uppercase tracking-[0.14em] text-ink-soft transition-colors hover:text-accent cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[6px] transition-colors hover:text-accent hover:decoration-accent cursor-pointer whitespace-nowrap"
               >
-                <span>From {formatInr(getBarebonesPriceInr(finish))}</span>
+                <span>Reserve · From {formatInr(getBarebonesPriceInr(finish))}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
               </button>
             </div>
 
-            {/* Inline Quick Colorway Switcher right on Hero */}
+            {/* Minimal Inline Anodized Finish Switcher */}
             <div
-              className={`mt-2.5 sm:mt-3.5 flex items-center gap-2 ${
+              className={`mt-5 sm:mt-7 flex max-w-[310px] items-center justify-between gap-4 border-t border-line/70 pt-3.5 ${
                 inHeroMode ? "pointer-events-auto" : "pointer-events-none"
               }`}
             >
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted mr-0.5">
-                Finish
-              </span>
-              {FINISHES.map((item) => {
-                const active = item.id === finish.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    tabIndex={inHeroMode ? 0 : -1}
-                    title={item.name}
-                    aria-label={`Select ${item.name} finish`}
-                    aria-pressed={active}
-                    onClick={() => onSelectFinish(item.id)}
-                    className={`group relative h-6 w-6 rounded-full border transition-all duration-200 cursor-pointer flex items-center justify-center ${
-                      active
-                        ? "border-ink scale-110 shadow-[0_0_0_2px_rgba(22,23,26,0.12)]"
-                        : "border-black/20 opacity-85 hover:opacity-100 hover:scale-105"
-                    }`}
-                    style={{ backgroundColor: item.swatchCase }}
-                  >
-                    <span
-                      className="h-2 w-2 rounded-full border border-black/15"
-                      style={{ backgroundColor: item.swatchAlpha }}
+              <div className="flex items-center gap-2.5" role="group" aria-label="Case finish">
+                {FINISHES.map((item) => {
+                  const active = item.id === finish.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      tabIndex={inHeroMode ? 0 : -1}
+                      title={item.name}
+                      aria-label={`Select ${item.name} finish`}
+                      aria-pressed={active}
+                      onClick={() => onSelectFinish(item.id)}
+                      className={`relative h-[18px] w-[18px] rounded-full border border-black/15 transition-transform duration-200 before:absolute before:-inset-2 before:content-[''] hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
+                        active
+                          ? "ring-1 ring-ink ring-offset-2 ring-offset-ground scale-105"
+                          : "opacity-80 hover:opacity-100"
+                      }`}
+                      style={{ backgroundColor: item.swatchCase }}
                     />
-                  </button>
-                );
-              })}
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                tabIndex={inHeroMode ? 0 : -1}
+                onClick={() => onJumpTo("finishes")}
+                className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft transition-colors hover:text-ink truncate cursor-pointer text-right"
+              >
+                {finish.name}
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Hero Bottom Telemetry Strip & Scroll Prompt */}
+        {/* Hero Bottom Spec Strip & Calm Scroll Prompt */}
         <div
           aria-hidden={!inHeroMode}
           className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto flex max-w-[1440px] items-end justify-between px-5 pb-5 sm:px-8 sm:pb-7 lg:px-12 transition-[opacity,transform] duration-400 ${
             inHeroMode ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
           }`}
         >
-          <div className="hidden sm:flex items-center gap-6 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">
+          <div className="hidden sm:flex items-center gap-6 font-mono text-[10.5px] uppercase tracking-[0.15em] text-ink-soft">
             <div>
-              <span className="text-ink-muted block text-[10px]">Layout</span>
+              <span className="text-ink-muted block text-[9.5px]">Layout</span>
               <span className="text-ink tabular-nums">65% · 68 Keys</span>
             </div>
             <div className="h-5 w-px bg-line-strong" />
             <div>
-              <span className="text-ink-muted block text-[10px]">Incline</span>
+              <span className="text-ink-muted block text-[9.5px]">Incline</span>
               <span className="text-ink tabular-nums">6.5° Wedge</span>
             </div>
             <div className="h-5 w-px bg-line-strong" />
             <div>
-              <span className="text-ink-muted block text-[10px]">Isolation</span>
-              <span className="text-ink tabular-nums">14 Silicone Gaskets</span>
+              <span className="text-ink-muted block text-[9.5px]">Isolation</span>
+              <span className="text-ink tabular-nums">14 Gaskets</span>
             </div>
             <div className="h-5 w-px bg-line-strong" />
             <div>
-              <span className="text-ink-muted block text-[10px]">Weight</span>
+              <span className="text-ink-muted block text-[9.5px]">Weight</span>
               <span className="text-ink tabular-nums">1.72 kg Billet</span>
             </div>
           </div>
 
-          <div className="ml-auto flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft animate-pulse-subtle">
+          <div className="ml-auto flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-soft">
             <span>Scroll to disassemble</span>
             <ArrowDown className="h-3.5 w-3.5 text-accent" />
           </div>
