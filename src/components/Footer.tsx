@@ -33,41 +33,43 @@ export function Footer({ onJumpTo }: FooterProps) {
             </button>
           </div>
 
-          <div className="md:col-span-3 md:col-start-8">
-            <p className="eyebrow text-ink-on-dark-soft">Product</p>
-            <ul className="mt-3 space-y-0.5 text-sm">
-              {[
-                ["overview", "Overview"],
-                ["exploded", "Exploded Disassembly"],
-                ["craft", "Macro Details"],
-                ["sound", "Acoustic Lab"],
-                ["finishes", "Six Finishes"],
-                ["specs", "Anatomy & Specs"],
-                ["feel", "The Sound · Feel"],
-                ["colorways", "Three Ways · Editions"],
-              ].map(([id, label]) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    onClick={() => onJumpTo(id)}
-                    className="inline-flex min-h-[40px] items-center text-ink-on-dark-soft transition-colors hover:text-ink-on-dark cursor-pointer"
-                  >
-                    {label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <div className="grid grid-cols-2 gap-8 md:col-span-5 md:col-start-8">
+            <div>
+              <p className="eyebrow text-ink-on-dark-soft">Product</p>
+              <ul className="mt-3 space-y-0.5 text-sm">
+                {[
+                  ["overview", "Overview"],
+                  ["exploded", "Exploded Disassembly"],
+                  ["craft", "Macro Details"],
+                  ["sound", "Acoustic Lab"],
+                  ["finishes", "Six Finishes"],
+                  ["specs", "Anatomy & Specs"],
+                  ["feel", "The Sound · Feel"],
+                  ["colorways", "Three Ways · Editions"],
+                ].map(([id, label]) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      onClick={() => onJumpTo(id)}
+                      className="inline-flex min-h-[38px] items-center text-ink-on-dark-soft transition-colors hover:text-ink-on-dark cursor-pointer text-left"
+                    >
+                      {label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <div className="md:col-span-2">
-            <p className="eyebrow text-ink-on-dark-soft">Architecture</p>
-            <ul className="mt-4 space-y-2.5 font-mono text-xs text-ink-on-dark-soft">
-              <li>6063-AL Billet</li>
-              <li>C360 Satin Brass</li>
-              <li>6.5° Wedge</li>
-              <li>14× C-Gaskets</li>
-              <li>QMK / VIA Firmware</li>
-            </ul>
+            <div>
+              <p className="eyebrow text-ink-on-dark-soft">Architecture</p>
+              <ul className="mt-4 space-y-2.5 font-mono text-xs text-ink-on-dark-soft">
+                <li>6063-AL Billet</li>
+                <li>C360 Satin Brass</li>
+                <li>6.5° Wedge</li>
+                <li>14× C-Gaskets</li>
+                <li>QMK / VIA Firmware</li>
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -78,6 +80,13 @@ export function Footer({ onJumpTo }: FooterProps) {
             <span className="font-medium text-ink-on-dark">Created by Jyotirmay Biswas</span>
           </div>
           <span className="font-mono text-[11px]">326.0 × 116.8 mm · 1.72 kg · Rev 1.2</span>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="mt-10 select-none overflow-hidden text-center font-display text-[clamp(2.15rem,9.8vw,9.75rem)] font-semibold uppercase leading-[0.88] tracking-[-0.045em] text-ink-on-dark/[0.08] whitespace-nowrap"
+        >
+          JYOTIRMAY BISWAS
         </div>
       </div>
     </footer>
