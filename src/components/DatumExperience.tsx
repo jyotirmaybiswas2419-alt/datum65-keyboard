@@ -18,6 +18,7 @@ import { MacroCraftSection } from "./MacroCraftSection";
 import { AcousticSoundLab } from "./AcousticSoundLab";
 import { FinishStudioSection } from "./FinishStudioSection";
 import { AnatomySpecsSection } from "./AnatomySpecsSection";
+import { FeelSection } from "./FeelSection";
 import { ReserveSection } from "./ReserveSection";
 import { ReserveDrawer } from "./ReserveDrawer";
 import { Footer } from "./Footer";
@@ -144,6 +145,7 @@ export function DatumExperience() {
           onOpenReserve={() => setReserveOpen(true)}
         />
         <AnatomySpecsSection />
+        <FeelSection />
         <ReserveSection
           finish={activeFinish}
           onOpenReserve={() => setReserveOpen(true)}

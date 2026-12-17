@@ -2,6 +2,17 @@ import React from "react";
 import Image from "next/image";
 import { ANATOMY_SPECS } from "@/lib/keyboard-data";
 
+const EXPLODED_CALLOUTS: { label: string; topPct: number }[] = [
+  { label: "KEYCAPS", topPct: 14 },
+  { label: "SWITCHES", topPct: 25.5 },
+  { label: "TOP CASE", topPct: 34 },
+  { label: "PLATE & GASKETS", topPct: 43 },
+  { label: "PORON & IXPE", topPct: 52.5 },
+  { label: "PCB", topPct: 63 },
+  { label: "CASE FOAM", topPct: 71 },
+  { label: "ALUMINIUM CASE", topPct: 78.5 },
+];
+
 export function AnatomySpecsSection() {
   return (
     <section
@@ -28,18 +39,44 @@ export function AnatomySpecsSection() {
           </div>
         </header>
 
-        {/* Full-Width Exploded Architectural Plate */}
+        {/* Full-Width Exploded Architectural Plate with Layer Labels */}
         <figure className="mb-[clamp(3.5rem,8vh,6rem)]">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[3px] bg-ground-sunken">
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[3px] bg-ground-sunken">
             <Image
-              src="/renders/14_anatomy_exploded_43.webp"
-              alt="DATUM 65 eight-layer exploded disassembly: keycaps, switches, top case, frosted polycarbonate plate, Poron and IXPE dampening, matte black PCB, case foam, and brass-weighted enclosure"
-              width={2400}
-              height={1800}
+              src="/renders/14_anatomy_exploded_wide.webp"
+              alt="DATUM 65 eight-layer exploded disassembly: keycaps, switches, top case, plate and gaskets, Poron and IXPE dampening, PCB, case foam, and aluminium case"
+              width={2560}
+              height={1440}
               loading="eager"
               className="h-full w-full object-cover object-center"
             />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 hidden sm:block"
+              style={{
+                background:
+                  "linear-gradient(270deg, rgba(42, 36, 28, 0.24) 0%, rgba(42, 36, 28, 0.08) 28%, transparent 45%)",
+              }}
+            />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden sm:block">
+              {EXPLODED_CALLOUTS.map((item) => (
+                <span
+                  key={item.label}
+                  style={{ top: `${item.topPct}%` }}
+                  className="absolute left-[69%] -translate-y-1/2 font-display text-[clamp(0.68rem,1.25vw,1.15rem)] font-medium uppercase leading-none tracking-[0.04em] text-[#f4efe7]/90 whitespace-nowrap"
+                >
+                  {item.label}
+                </span>
+              ))}
+            </div>
           </div>
+          <figcaption className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft sm:hidden">
+            {EXPLODED_CALLOUTS.map((item, idx) => (
+              <span key={item.label}>
+                0{idx + 1} {item.label}
+              </span>
+            ))}
+          </figcaption>
         </figure>
 
         {/* 2-Column Numbered Specification Grid */}

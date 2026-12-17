@@ -15,7 +15,8 @@ const NAV_ITEMS = [
   { id: "craft", label: "Craft" },
   { id: "sound", label: "Sound" },
   { id: "finishes", label: "Finishes" },
-  { id: "specs", label: "Specs" },
+  { id: "specs", label: "Anatomy" },
+  { id: "feel", label: "Feel" },
 ];
 
 export function Header({ priceLabel, onJumpTo, onOpenReserve }: HeaderProps) {
@@ -62,41 +63,41 @@ export function Header({ priceLabel, onJumpTo, onOpenReserve }: HeaderProps) {
             setMenuOpen(false);
             onJumpTo("overview");
           }}
-          className="group flex min-h-[44px] items-center gap-2.5 pr-2 text-left focus:outline-none cursor-pointer"
+          className="group flex min-h-[44px] shrink-0 items-center gap-2.5 pr-2 text-left focus:outline-none cursor-pointer"
         >
-          <span className="inline-flex h-2.5 w-2.5 rounded-[2px] bg-accent transition-transform duration-300 group-hover:scale-110" />
-          <span className="font-display text-sm font-medium tracking-[-0.02em] text-ink">
+          <span className="inline-flex h-2.5 w-2.5 shrink-0 rounded-[2px] bg-accent transition-transform duration-300 group-hover:scale-110" />
+          <span className="font-display text-sm font-medium tracking-[-0.02em] text-ink whitespace-nowrap">
             DATUM 65
           </span>
-          <span className="hidden sm:inline-block font-mono text-[10px] tracking-[0.16em] text-ink-muted uppercase">
+          <span className="hidden lg:inline-block font-mono text-[10px] tracking-[0.16em] text-ink-muted uppercase whitespace-nowrap">
             · Rev 1.2
           </span>
         </button>
 
-        <nav className="hidden md:flex items-center gap-5 lg:gap-7" aria-label="Primary">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-6" aria-label="Primary">
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => onJumpTo(item.id)}
-              className="inline-flex min-h-[40px] items-center px-1 text-[13px] font-medium text-ink-soft transition-colors hover:text-ink cursor-pointer"
+              className="inline-flex min-h-[40px] items-center px-1 text-[13px] font-medium text-ink-soft transition-colors hover:text-ink cursor-pointer whitespace-nowrap"
             >
               {item.label}
             </button>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => {
               setMenuOpen(false);
               onOpenReserve();
             }}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-ink px-3.5 sm:px-4 py-1.5 text-xs font-medium text-ground-elevated transition-colors hover:bg-accent cursor-pointer"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-ink px-3.5 sm:px-4 py-1.5 text-xs font-medium text-ground-elevated transition-colors hover:bg-accent cursor-pointer whitespace-nowrap"
           >
             <span>Reserve · {priceLabel}</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
           </button>
 
           <button
@@ -105,7 +106,7 @@ export function Header({ priceLabel, onJumpTo, onOpenReserve }: HeaderProps) {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-menu"
             onClick={() => setMenuOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-ground-elevated/80 text-ink md:hidden cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-ground-elevated/80 text-ink lg:hidden cursor-pointer"
           >
             {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -117,7 +118,7 @@ export function Header({ priceLabel, onJumpTo, onOpenReserve }: HeaderProps) {
         <nav
           id="mobile-nav-menu"
           aria-label="Mobile sections"
-          className="border-t border-line bg-ground/98 px-4 pb-4 pt-2 backdrop-blur-md md:hidden"
+          className="border-t border-line bg-ground/98 px-4 pb-4 pt-2 backdrop-blur-md lg:hidden"
         >
           <div className="grid grid-cols-2 gap-1.5">
             {NAV_ITEMS.map((item, idx) => (

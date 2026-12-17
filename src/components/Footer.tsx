@@ -43,6 +43,7 @@ export function Footer({ onJumpTo }: FooterProps) {
                 ["sound", "Acoustic Lab"],
                 ["finishes", "Six Finishes"],
                 ["specs", "Anatomy & Specs"],
+                ["feel", "The Sound · Feel"],
               ].map(([id, label]) => (
                 <li key={id}>
                   <button
