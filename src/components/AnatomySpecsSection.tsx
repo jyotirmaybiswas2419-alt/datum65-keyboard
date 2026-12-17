@@ -63,7 +63,7 @@ export function AnatomySpecsSection() {
                 <span
                   key={item.label}
                   style={{ top: `${item.topPct}%` }}
-                  className="absolute left-[65%] sm:left-[69%] -translate-y-1/2 font-display text-[9px] sm:text-[clamp(0.68rem,1.25vw,1.15rem)] font-medium uppercase leading-none tracking-[0.04em] text-[#f4efe7]/95 whitespace-nowrap"
+                  className="absolute right-3 sm:right-auto sm:left-[69%] -translate-y-1/2 text-right sm:text-left font-display text-[8.5px] sm:text-[clamp(0.68rem,1.25vw,1.15rem)] font-medium uppercase leading-none tracking-[0.04em] text-[#f4efe7]/95 whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
                 >
                   {item.label}
                 </span>
