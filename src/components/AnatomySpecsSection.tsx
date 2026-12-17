@@ -1,182 +1,70 @@
-"use client";
-
-import React, { useState } from "react";
+import React from "react";
 import Image from "next/image";
-import { EXPLODED_LAYERS, SPECS_TABLE } from "@/lib/keyboard-data";
+import { ANATOMY_SPECS } from "@/lib/keyboard-data";
 
 export function AnatomySpecsSection() {
-  const [selectedLayerId, setSelectedLayerId] = useState(EXPLODED_LAYERS[0].id);
-  const [diagramView, setDiagramView] = useState<"exploded" | "top">("exploded");
-
-  const activeLayer =
-    EXPLODED_LAYERS.find((l) => l.id === selectedLayerId) ?? EXPLODED_LAYERS[0];
-
   return (
-    <section id="specs" className="relative z-10 scroll-mt-14 border-t border-line bg-ground py-20 sm:py-32">
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        {/* Part 1: 8-Layer Interactive Anatomy */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="eyebrow text-accent-deep">04 · Anatomy</p>
-            <h2 className="mt-2 font-display text-[clamp(2rem,3.8vw,3.35rem)] font-medium leading-[1.06] tracking-[-0.03em] text-ink">
-              Every layer earns its millimetre.
+    <section
+      id="specs"
+      className="relative z-10 scroll-mt-14 border-t border-line bg-ground py-[clamp(6rem,14vh,11rem)]"
+    >
+      <div className="mx-auto w-[min(100%-clamp(2.5rem,8.4vw,9rem),90rem)]">
+        {/* Two-column Editorial Header */}
+        <header className="mb-[clamp(3rem,7vh,5rem)] grid items-end gap-x-8 gap-y-6 md:grid-cols-12">
+          <div className="md:col-span-7">
+            <p className="mb-5 font-display text-[0.78rem] font-medium uppercase leading-[1.6] tracking-[0.2em] text-ink-soft">
+              Anatomy
+            </p>
+            <h2 className="max-w-[16ch] font-display text-[clamp(2rem,4.4vw,3.6rem)] font-medium leading-[1.0] tracking-[-0.04em] text-ink text-balance">
+              Every layer earns its place.
             </h2>
           </div>
 
-          <div className="inline-flex self-start w-fit md:self-auto rounded-full border border-line bg-ground-elevated p-1">
-            <button
-              type="button"
-              onClick={() => setDiagramView("exploded")}
-              className={`min-h-[38px] rounded-full px-3.5 sm:px-4 py-1.5 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer whitespace-nowrap ${
-                diagramView === "exploded"
-                  ? "bg-ink text-ground-elevated"
-                  : "text-ink-soft hover:text-ink"
-              }`}
-            >
-              Exploded Stack
-            </button>
-            <button
-              type="button"
-              onClick={() => setDiagramView("top")}
-              className={`min-h-[38px] rounded-full px-3.5 sm:px-4 py-1.5 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer whitespace-nowrap ${
-                diagramView === "top"
-                  ? "bg-ink text-ground-elevated"
-                  : "text-ink-soft hover:text-ink"
-              }`}
-            >
-              ANSI 68-Key Top
-            </button>
+          <div className="md:col-span-4 md:col-start-9">
+            <p className="max-w-[36ch] text-[0.98rem] leading-[1.6] text-ink-soft">
+              Keycaps, switches, plate, dampening, PCB, and solid brass. Eight layers cut to a
+              tenth of a millimetre so the whole board reads as one solid object.
+            </p>
           </div>
-        </div>
+        </header>
 
-        <div className="mt-10 sm:mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          {/* Left Visual Architecture Plate */}
-          <div className="lg:col-span-7 overflow-hidden rounded-2xl border border-line bg-ground-elevated">
-            <div className="relative aspect-[16/10] w-full overflow-hidden">
-              <Image
-                src="/renders/08_exploded_view.webp"
-                alt="DATUM 65 eight-layer isometric disassembly"
-                width={2400}
-                height={1350}
-                loading="eager"
-                className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-400 ease-out ${
-                  diagramView === "exploded" ? "opacity-100" : "opacity-0 pointer-events-none"
-                }`}
-              />
-              <Image
-                src="/renders/02_top_view.webp"
-                alt="DATUM 65 ANSI 68-key orthographic top view"
-                width={2400}
-                height={1350}
-                loading="eager"
-                className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-400 ease-out ${
-                  diagramView === "top" ? "opacity-100" : "opacity-0 pointer-events-none"
-                }`}
-              />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-5 sm:px-6 py-4">
+        {/* Full-Width Exploded Architectural Plate */}
+        <figure className="mb-[clamp(3.5rem,8vh,6rem)]">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[3px] bg-ground-sunken">
+            <Image
+              src="/renders/14_anatomy_exploded_43.webp"
+              alt="DATUM 65 eight-layer exploded disassembly: keycaps, switches, top case, frosted polycarbonate plate, Poron and IXPE dampening, matte black PCB, case foam, and brass-weighted enclosure"
+              width={2400}
+              height={1800}
+              loading="eager"
+              className="h-full w-full object-cover object-center"
+            />
+          </div>
+        </figure>
+
+        {/* 2-Column Numbered Specification Grid */}
+        <div className="grid gap-x-14 md:grid-cols-2">
+          {ANATOMY_SPECS.map((item) => (
+            <div
+              key={item.index}
+              className="grid grid-cols-[2.25rem_1fr_auto] items-baseline gap-x-4 border-b border-line py-6"
+            >
+              <span className="font-display text-sm tabular-nums text-ink-muted">
+                {item.index}
+              </span>
               <div>
-                <span className="eyebrow text-accent-deep">
-                  Layer {activeLayer.indexLabel} · {activeLayer.rootName}
-                </span>
-                <p className="mt-1 font-display text-lg font-medium text-ink">
-                  {activeLayer.title}
+                <p className="font-display text-[clamp(1.3rem,2.2vw,1.65rem)] font-medium tracking-[-0.03em] text-ink">
+                  {item.headline}
+                </p>
+                <p className="mt-1 text-[0.88rem] leading-snug text-ink-soft">
+                  {item.detail}
                 </p>
               </div>
-              <div className="flex gap-6 font-mono text-xs text-ink-soft tabular-nums">
-                <div>
-                  <span className="block text-[9.5px] uppercase text-ink-muted">Deck Z</span>
-                  <span>{activeLayer.zDeckMm}</span>
-                </div>
-                <div>
-                  <span className="block text-[9.5px] uppercase text-ink-muted">Section</span>
-                  <span>{activeLayer.thicknessMm}</span>
-                </div>
-              </div>
+              <span className="text-[0.72rem] uppercase tracking-[0.14em] text-ink-muted">
+                {item.category}
+              </span>
             </div>
-          </div>
-
-          {/* Right Layer Selector Accordion List */}
-          <div className="lg:col-span-5 divide-y divide-line border-y border-line">
-            {EXPLODED_LAYERS.map((layer) => {
-              const active = layer.id === selectedLayerId;
-              return (
-                <button
-                  key={layer.id}
-                  type="button"
-                  aria-expanded={active}
-                  onClick={() => setSelectedLayerId(layer.id)}
-                  className={`flex w-full items-start gap-3.5 sm:gap-4 py-4 px-3 text-left transition-colors duration-250 cursor-pointer ${
-                    active ? "bg-ground-elevated" : "hover:bg-ground-elevated/50"
-                  }`}
-                >
-                  <span
-                    className={`mt-0.5 font-mono text-xs tabular-nums shrink-0 transition-colors duration-250 ${
-                      active ? "text-accent font-semibold" : "text-ink-muted"
-                    }`}
-                  >
-                    {layer.indexLabel}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="font-display text-sm sm:text-base font-medium text-ink">
-                        {layer.title}
-                      </span>
-                      <span className="font-mono text-[10.5px] text-ink-muted tabular-nums whitespace-nowrap shrink-0 mt-0.5">
-                        {layer.thicknessMm}
-                      </span>
-                    </div>
-                    <div
-                      className={`grid transition-[grid-template-rows,opacity] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        active ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                      }`}
-                    >
-                      <div className="overflow-hidden">
-                        <div className="pt-2 space-y-1.5">
-                          <p className="text-xs leading-relaxed text-ink-soft">{layer.sentence}</p>
-                          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent-deep">
-                            {layer.material}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Part 2: Complete Technical Specification Grid */}
-        <div className="mt-20 sm:mt-24 border-t border-line pt-14 sm:pt-16">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <p className="eyebrow text-ink-soft">Full Specification</p>
-              <h3 className="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink">
-                Machined tolerances & electronics.
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-                Open hardware QMK and VIA compatibility from day one. Every switch socket, gasket
-                strip, and stabilizer wire can be serviced with one hex driver.
-              </p>
-            </div>
-
-            <div className="lg:col-span-8">
-              <dl className="grid grid-cols-1 border-t border-line sm:grid-cols-2 sm:gap-x-8">
-                {SPECS_TABLE.map((row) => (
-                  <div
-                    key={row.label}
-                    className="flex flex-col justify-between border-b border-line py-4 sm:py-4.5"
-                  >
-                    <dt className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-muted">
-                      {row.label}
-                    </dt>
-                    <dd className="mt-1 text-sm font-medium text-ink">{row.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>

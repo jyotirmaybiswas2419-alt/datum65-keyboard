@@ -463,19 +463,62 @@ export const SOUND_PROFILES: SoundProfile[] = [
   },
 ];
 
-export const SPECS_TABLE = [
-  { label: "Layout", value: "Exploded 65% ANSI · 68 Keys (16.25u × 5.0u)" },
-  { label: "Footprint", value: "326.0 × 116.8 mm · 19.2 mm Front Chin · 32.4 mm Rear" },
-  { label: "Typing Angle", value: "6.5° Integrated CNC Wedge" },
-  { label: "Enclosure", value: "CNC-Milled 6063-T6 Aluminum · Bead-Blasted Anodized" },
-  { label: "Weight Bar", value: "Flush Inlaid Satin Brushed C360 Brass (222 × 42 × 5 mm)" },
-  { label: "Mounting", value: "14× Silicone C-Channel Gaskets (7 Top / 7 Bottom)" },
-  { label: "Switch Plate", value: "1.50 mm Bead-Blasted Frosted Polycarbonate w/ Gasket Ears" },
-  { label: "Dampening Stack", value: "3.0 mm Poron Plate Foam · 0.5 mm IXPE Pad · 2.5 mm Case Foam" },
-  { label: "PCB Architecture", value: "1.60 mm Matte Black FR4 · ENIG Gold Pads · QMK / VIA" },
-  { label: "Sockets & Port", value: "68× 5-Pin Hot-Swap Sockets · Recessed Mid-Mount USB-C" },
-  { label: "Keycaps", value: "1.45 mm Thick Double-Shot PBT · Cherry Profile (F/J Homing Bars)" },
-  { label: "Assembled Mass", value: "1.72 kg (3.79 lb)" },
+export interface AnatomySpecItem {
+  index: string;
+  headline: string;
+  detail: string;
+  category: string;
+}
+
+export const ANATOMY_SPECS: AnatomySpecItem[] = [
+  {
+    index: "01",
+    headline: "65% · 68 keys",
+    detail: "ANSI with a dedicated 0.25u nav island",
+    category: "Layout",
+  },
+  {
+    index: "02",
+    headline: "6063 aluminum",
+    detail: "CNC-milled billet, bead-blasted, anodized",
+    category: "Case",
+  },
+  {
+    index: "03",
+    headline: "14× C-Gaskets",
+    detail: "1.5 mm frosted polycarbonate plate on silicone",
+    category: "Mount",
+  },
+  {
+    index: "04",
+    headline: "Hot-swap",
+    detail: "5-pin sockets, factory-lubed terracotta linears",
+    category: "Switches",
+  },
+  {
+    index: "05",
+    headline: "Double-shot PBT",
+    detail: "1.45 mm Cherry profile, fused legends",
+    category: "Keycaps",
+  },
+  {
+    index: "06",
+    headline: "QMK / VIA",
+    detail: "1.6 mm ENIG matte black PCB, south-facing",
+    category: "Board",
+  },
+  {
+    index: "07",
+    headline: "Recessed USB-C",
+    detail: "Stepped rear pocket, 304 stainless shell",
+    category: "Connection",
+  },
+  {
+    index: "08",
+    headline: "1.72 kg · Brass",
+    detail: "6.5° wedge with flush C360 weight bar",
+    category: "Weight",
+  },
 ];
 
 export const ANSI_KEYS: AnsiKeyDef[] = [
