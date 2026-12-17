@@ -23,9 +23,9 @@ const EDITORIAL_ROW_LAYOUTS: EditorialRowLayout[] = [
     aspectClass: "aspect-[16/10]",
   },
   {
-    imageColClass: "order-1 md:order-none md:row-start-1 md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-7",
+    imageColClass: "order-1 md:order-none md:row-start-1 md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-8",
     textColClass: "order-2 md:order-none md:row-start-1 md:col-span-5 md:col-start-1 lg:col-span-4 lg:col-start-2",
-    aspectClass: "aspect-[4/5]",
+    aspectClass: "aspect-[3/4]",
   },
   {
     imageColClass: "order-1 md:order-none md:row-start-1 md:col-span-6 lg:col-span-5 lg:col-start-1",
@@ -33,7 +33,7 @@ const EDITORIAL_ROW_LAYOUTS: EditorialRowLayout[] = [
     aspectClass: "aspect-square",
   },
   {
-    imageColClass: "order-1 md:order-none md:row-start-1 md:col-span-6 md:col-start-7 lg:col-span-6 lg:col-start-6",
+    imageColClass: "order-1 md:order-none md:row-start-1 md:col-span-6 md:col-start-7 lg:col-span-6 lg:col-start-7",
     textColClass: "order-2 md:order-none md:row-start-1 md:col-span-5 md:col-start-1 lg:col-span-4 lg:col-start-2",
     aspectClass: "aspect-[16/10]",
   },
@@ -82,13 +82,13 @@ export function MacroCraftSection({ onLightboxChange }: MacroCraftSectionProps) 
   return (
     <section
       id="craft"
-      className="relative z-10 scroll-mt-14 border-t border-b border-line bg-ground py-20 sm:py-28 lg:py-36"
+      className="relative z-10 scroll-mt-14 border-t border-b border-line bg-ground py-24 sm:py-32 lg:py-40"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         {/* Left-aligned Editorial Section Header */}
         <div className="max-w-2xl">
-          <p className="eyebrow text-[11px] text-ink-soft">Up Close</p>
-          <h2 className="mt-3 font-display text-[clamp(2rem,3.6vw,3.15rem)] font-medium leading-[1.06] tracking-[-0.03em] text-ink">
+          <p className="eyebrow text-[11.5px] tracking-[0.2em] text-ink-soft">Up Close</p>
+          <h2 className="mt-3.5 font-display text-[clamp(2.25rem,3.8vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.03em] text-ink">
             The parts you feel,
             <br />
             not the ones you see.
@@ -96,13 +96,13 @@ export function MacroCraftSection({ onLightboxChange }: MacroCraftSectionProps) 
         </div>
 
         {/* Alternating Split-Row Editorial Showcase */}
-        <div className="mt-14 sm:mt-20 lg:mt-24 space-y-20 sm:space-y-28 lg:space-y-36">
+        <div className="mt-16 sm:mt-20 lg:mt-24 space-y-24 sm:space-y-32 lg:space-y-44">
           {MACRO_SHOTS.map((shot, idx) => {
             const layout = EDITORIAL_ROW_LAYOUTS[idx % EDITORIAL_ROW_LAYOUTS.length];
             return (
               <article
                 key={shot.id}
-                className="grid grid-cols-1 gap-7 sm:gap-10 md:grid-cols-12 md:items-center md:gap-8 lg:gap-10"
+                className="grid grid-cols-1 gap-8 sm:gap-10 md:grid-cols-12 md:items-center md:gap-8 lg:gap-10"
               >
                 <div className={layout.imageColClass}>
                   <button
@@ -127,14 +127,14 @@ export function MacroCraftSection({ onLightboxChange }: MacroCraftSectionProps) 
                 <div className={layout.textColClass}>
                   <span
                     aria-hidden="true"
-                    className="block font-display text-[clamp(3.25rem,5vw,4.75rem)] font-light leading-none tracking-[-0.04em] text-ink-muted tabular-nums"
+                    className="block font-display text-[clamp(4rem,6.2vw,6rem)] font-light leading-[0.9] tracking-[-0.04em] text-ink-muted tabular-nums"
                   >
                     {shot.index}
                   </span>
-                  <h3 className="mt-4 font-display text-[1.35rem] sm:text-[1.5rem] font-medium leading-tight tracking-[-0.02em] text-ink">
+                  <h3 className="mt-6 sm:mt-7 font-display text-[clamp(1.45rem,1.9vw,1.85rem)] font-medium leading-[1.15] tracking-[-0.025em] text-ink">
                     {shot.title}
                   </h3>
-                  <p className="mt-2.5 max-w-[33ch] text-[13.5px] sm:text-sm leading-[1.6] text-ink-soft">
+                  <p className="mt-3 sm:mt-3.5 max-w-[38ch] text-[14.5px] sm:text-[15.5px] leading-[1.62] text-ink-soft">
                     {shot.caption}
                   </p>
                 </div>
