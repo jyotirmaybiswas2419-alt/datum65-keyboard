@@ -84,9 +84,9 @@ export function Footer({ onJumpTo }: FooterProps) {
 
         <div
           aria-hidden="true"
-          className="mt-10 select-none overflow-hidden text-center font-display text-[clamp(2.15rem,9.8vw,9.75rem)] font-semibold uppercase leading-[0.88] tracking-[-0.045em] text-ink-on-dark/[0.08] whitespace-nowrap"
+          className="mt-10 select-none overflow-hidden text-center font-display text-[clamp(3.5rem,17vw,15rem)] font-semibold uppercase leading-[0.85] tracking-[-0.045em] text-ink-on-dark/[0.08] whitespace-nowrap"
         >
-          JYOTIRMAY BISWAS
+          DATUM 65
         </div>
       </div>
     </footer>
